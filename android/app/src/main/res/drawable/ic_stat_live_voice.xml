@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon of a running live conversation: five bars of a waveform. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,10h2v4h-2zM7,7h2v10h-2zM11,4h2v16h-2zM15,7h2v10h-2zM19,10h2v4h-2z" />
+</vector>

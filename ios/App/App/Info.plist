@@ -84,6 +84,14 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<!-- A live conversation goes on when the phone locks or another app is
+	     opened. Without this mode WebKit mutes the microphone of a WKWebView
+	     the moment the app leaves the screen, and iOS suspends the app. The
+	     mode only applies while audio is captured or played. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<!-- Epic 7.1: WKWebView getUserMedia + file picker require these purpose strings.
 	     A MISSING string causes a hard crash/App Store reject on first access. -->
 	<key>NSMicrophoneUsageDescription</key>

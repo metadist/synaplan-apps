@@ -4,4 +4,7 @@
     <string name="title_activity_main">Synaplan</string>
     <string name="package_name">com.synaplan.app</string>
     <string name="custom_url_scheme">com.synaplan.app</string>
+    <string name="live_voice_channel_name">Live conversation</string>
+    <string name="live_voice_notification_title">Live conversation</string>
+    <string name="live_voice_notification_text">Synaplan is listening. Tap to return to the conversation.</string>
 </resources>

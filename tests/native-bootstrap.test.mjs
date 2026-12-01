@@ -894,6 +894,78 @@ test('live voice is available only when this binary registered the plugin', () =
   assert.equal(web.window.SynaplanLiveVoice.isAvailable(), false)
 })
 
+// ── A live call holds the update and keeps the microphone ───────────────────
+
+const LIVE_CALL_KEY = 'synaplan.liveVoice.callActive'
+
+function liveCallPlugins() {
+  const calls = []
+  const record = (name) => (arg) => {
+    // Plain copies: the bootstrap runs in its own realm.
+    calls.push(arg === undefined ? [name] : [name, JSON.parse(JSON.stringify(arg))])
+    return Promise.resolve()
+  }
+  return {
+    calls,
+    plugins: {
+      CapacitorUpdater: {
+        setMultiDelay: record('setMultiDelay'),
+        cancelDelay: record('cancelDelay'),
+      },
+      SynaplanLiveVoice: {
+        isAvailable: () => Promise.resolve({ available: true }),
+        startCall: record('startCall'),
+        endCall: record('endCall'),
+      },
+    },
+  }
+}
+
+test('a running call holds the update and the microphone until it ends', () => {
+  const { calls, plugins } = liveCallPlugins()
+  const env = loadBootstrap({ extraPlugins: plugins })
+  assert.deepEqual(calls, [])
+
+  env.window.SynaplanLiveVoice.setCallActive(true)
+  assert.deepEqual(calls, [
+    ['setMultiDelay', { delayConditions: [{ kind: 'kill' }] }],
+    ['startCall'],
+  ])
+  assert.equal(env.window.localStorage.getItem(LIVE_CALL_KEY), '1')
+
+  env.window.SynaplanLiveVoice.setCallActive(false)
+  assert.deepEqual(calls.slice(2), [['cancelDelay'], ['endCall']])
+  assert.equal(env.window.localStorage.getItem(LIVE_CALL_KEY), null)
+})
+
+test('a page that loads after a call that never ended clears the hold', () => {
+  const { calls, plugins } = liveCallPlugins()
+  const env = loadBootstrap({ extraPlugins: plugins, storage: { [LIVE_CALL_KEY]: '1' } })
+  assert.deepEqual(calls, [['cancelDelay'], ['endCall']])
+  assert.equal(env.window.localStorage.getItem(LIVE_CALL_KEY), null)
+})
+
+test('a call on a binary without the hooks, or with a failing bridge, goes on', async () => {
+  const bare = loadBootstrap()
+  assert.doesNotThrow(() => bare.window.SynaplanLiveVoice.setCallActive(true))
+  assert.doesNotThrow(() => bare.window.SynaplanLiveVoice.setCallActive(false))
+
+  const failing = loadBootstrap({
+    extraPlugins: {
+      CapacitorUpdater: {
+        setMultiDelay: () => Promise.reject(new Error('no bundle')),
+        cancelDelay: () => {
+          throw new Error('bridge down')
+        },
+      },
+      SynaplanLiveVoice: { startCall: () => Promise.reject(new Error('not implemented')) },
+    },
+  })
+  assert.doesNotThrow(() => failing.window.SynaplanLiveVoice.setCallActive(true))
+  assert.doesNotThrow(() => failing.window.SynaplanLiveVoice.setCallActive(false))
+  await failing.flushMicrotasks()
+})
+
 test('capturePhoto falls back to the photo library when the camera is unavailable', async () => {
   const sources = []
   const env = loadBootstrap({

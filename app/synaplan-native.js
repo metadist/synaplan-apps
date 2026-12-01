@@ -1090,9 +1090,91 @@
     }
   }
 
+  // ── A live call in progress ─────────────────────────────────────────────────
+  // The SPA reports the start and the end of a call. Two things hang on it.
+  //
+  // The updater activates a downloaded bundle when the app moves to the
+  // background, and that reloads the WebView. A caller who locks the phone or
+  // looks something up in another app would lose the call to it. While a call
+  // runs the activation is held with a `kill` delay condition, which the
+  // updater drops by itself the next time the app starts, so a crash cannot
+  // leave updates blocked. The end of the call clears it, and the bundle then
+  // installs at the next background as usual.
+  //
+  // On Android the plugin runs a foreground service of type `microphone` for
+  // the length of the call. Without it the system silences the microphone of
+  // an app that is not on screen. iOS needs no call here: the `audio`
+  // background mode in Info.plist keeps a capturing WebView running.
+  //
+  // A page that loads has no call. The hold of a call that ended without a
+  // word (a reload, a WebView that was restarted) is cleared on load.
+  var LIVE_CALL_KEY = 'synaplan.liveVoice.callActive'
+
+  function settle(promise) {
+    try {
+      if (promise && typeof promise.then === 'function') promise.then(null, function () {})
+    } catch (e) {
+      /* a bridge without promises has nothing to settle */
+    }
+  }
+
+  function holdUpdateForCall(hold) {
+    try {
+      var plugins = window.Capacitor && window.Capacitor.Plugins
+      var updater = plugins && plugins.CapacitorUpdater
+      if (!updater) return
+      if (hold && typeof updater.setMultiDelay === 'function') {
+        settle(updater.setMultiDelay({ delayConditions: [{ kind: 'kill' }] }))
+      } else if (!hold && typeof updater.cancelDelay === 'function') {
+        settle(updater.cancelDelay())
+      }
+    } catch (e) {
+      /* the call goes on; the bundle installs at the next background */
+    }
+  }
+
+  function keepMicrophoneForCall(keep) {
+    try {
+      var plugins = window.Capacitor && window.Capacitor.Plugins
+      var plugin = plugins && plugins.SynaplanLiveVoice
+      var method = keep ? 'startCall' : 'endCall'
+      if (plugin && typeof plugin[method] === 'function') settle(plugin[method]())
+    } catch (e) {
+      /* an older binary has no such method */
+    }
+  }
+
+  function rememberLiveCall(active) {
+    try {
+      if (active) window.localStorage.setItem(LIVE_CALL_KEY, '1')
+      else window.localStorage.removeItem(LIVE_CALL_KEY)
+    } catch (e) {
+      /* without storage the next app start clears the hold */
+    }
+  }
+
+  function setLiveCallActive(active) {
+    var next = true === active
+    rememberLiveCall(next)
+    holdUpdateForCall(next)
+    keepMicrophoneForCall(next)
+  }
+
+  function clearLeftoverLiveCall() {
+    try {
+      if ('1' !== window.localStorage.getItem(LIVE_CALL_KEY)) return
+    } catch (e) {
+      return
+    }
+    setLiveCallActive(false)
+  }
+
   window.SynaplanLiveVoice = {
     isAvailable: isNativeLiveVoiceAvailable,
+    setCallActive: setLiveCallActive,
   }
+
+  clearLeftoverLiveCall()
 
   // ── CarPlay session bridge (iOS) ────────────────────────────────────────────
   // The CarPlay scene is native and may run while the WebView does not exist.
