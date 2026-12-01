@@ -114,6 +114,9 @@ signing key, and the default channel through protected release-environment varia
   the current bundle, activated when the app moves to the background, and live the next time the
   user opens the app — a launch never waits for the update check and a session is never reloaded out
   from under the user. Urgent changes go through the forced-update gate, not through OTA.
+- ✅ A running live conversation holds the background activation (`setMultiDelay` with `kill`,
+  set and cleared by `app/synaplan-native.js`), so the reload does not end the conversation.
+  The bundle activates at the first background after the conversation.
 - ✅ **First launch of a binary** (`app/synaplan-native.js`, `initFirstLaunchOtaApply`): a fresh
   install or a native update starts on the builtin bundle, so every fix published over the air since
   the binary was built would be missing on that one start — the human-check fix of `v5.7.1` was,

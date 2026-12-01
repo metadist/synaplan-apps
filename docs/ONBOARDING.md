@@ -77,7 +77,7 @@ curl -fsSL "https://get.maestro.mobile.dev" | bash
 
 ## 4. Clone and start
 
-Clone the private repo **with submodules**. The `synaplan/` submodule is a full clone with its own
+Clone the repo **with submodules**. The `synaplan/` submodule is a full clone with its own
 `origin`, so you do not need a second checkout of `synaplan` — you work directly inside it.
 
 ```bash

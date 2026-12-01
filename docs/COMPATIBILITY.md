@@ -97,11 +97,23 @@ the button hidden, including after an OTA of the bootstrap. Audio stays in the W
 purpose string names live conversations. No new IAP product: the conversation draws on the
 plan budget, and a spent budget opens the existing store subscription screen.
 
+A conversation goes on when the app leaves the screen. On iOS the `audio` background mode
+keeps the capturing WebView running. On Android the plugin runs `LiveVoiceCallService`, a
+foreground service of type `microphone`, from the moment the conversation is up until it
+ends, the activity is destroyed, or the task is swiped away. It shows a silent notification
+that leads back to the conversation. The SPA reports the start and the end through
+`window.SynaplanLiveVoice.setCallActive`; an SPA without that call leaves both platforms as
+they were. While a conversation runs the bootstrap also holds the activation of a downloaded
+OTA bundle (a `kill` delay condition), because that activation reloads the WebView at the
+next background. The hold ends with the conversation, at the next page load, and at the next
+app start.
+
 A native audio plugin is not part of this step. Loudspeaker echo cancellation in WKWebView
 is still unmeasured (`STATUS.md` in the live-voice plan). Add that plugin only if the
 measurement says the WebView path is too weak.
 
-- Release classification: **store-required** — native plugin, purpose string, privacy labels.
+- Release classification: **store-required** — native plugin, purpose string, privacy labels,
+  the iOS `audio` background mode, the Android foreground service and its two permissions.
 
 ### Store builds check the App Store train first
 

@@ -78,7 +78,7 @@ Same four steps again:
 > Why three apps and not one: a tag created with the built-in `GITHUB_TOKEN` does not start any
 > workflow, so the tagger needs its own credentials. The dispatcher is separate and deliberately
 > carries no Contents permission, because its private key lives in the **public** repository — with
-> write access there, a leak would mean push access to this private one. Starting a workflow needs
+> write access there, a leak would mean push access to this one, which builds the releases. Starting a workflow needs
 > only Actions write, which is why the source repository calls the synchronization workflow instead
 > of sending a repository dispatch (that API is gated on Contents write).
 

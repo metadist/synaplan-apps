@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="live_voice_channel_name">Conversación en vivo</string>
+    <string name="live_voice_notification_title">Conversación en vivo</string>
+    <string name="live_voice_notification_text">Synaplan está escuchando. Toca para volver a la conversación.</string>
+</resources>

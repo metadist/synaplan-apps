@@ -5,7 +5,7 @@ description: Capacitor shells for the Synaplan iOS and Android applications
 
 # Synaplan Mobile Apps Development Guide
 
-Private release repository for the Capacitor 8 iOS and Android shells. It bundles the Vue SPA from
+Public release repository for the Capacitor 8 iOS and Android shells. It bundles the Vue SPA from
 the public `synaplan/` submodule and owns native configuration, store compliance, signing, and OTA
 release orchestration.
 
@@ -158,7 +158,8 @@ release-critical code.
 - Publish an OTA bundle for payment, entitlement, native, privacy, permission, or material feature
   changes
 - Build a release from a branch or dirty/unrecorded submodule state
-- Put app-store, signing, OTA-hosting, or private infrastructure details in the public submodule
+- Put store-account, signing, OTA-hosting, or private infrastructure details in this repository or
+  the submodule; both are public
 - Edit generated native dependencies, `node_modules/`, or built artifacts
 - Commit with failing gates or without updating the compatibility record
 

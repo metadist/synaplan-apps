@@ -195,6 +195,10 @@ const config: CapacitorConfig = {
       // user opens the app. A launch NEVER waits for the update check, and a user
       // is never reloaded out of a running session.
       //
+      // A live conversation is such a session even in the background: the caller
+      // locks the phone and keeps talking. app/synaplan-native.js holds the
+      // activation with a delay condition for the length of the conversation.
+      //
       // One exception, owned by app/synaplan-native.js: the FIRST launch of a
       // binary (fresh install, native update) keeps the launch screen up for a
       // bounded moment and applies a bundle that finishes downloading in that

@@ -29,6 +29,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Runs only while a live conversation is open, so the microphone
+             stays on when the app leaves the screen. Not exported, never
+             restarted by the system. -->
+        <service
+            android:name=".LiveVoiceCallService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -49,6 +57,12 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- A live conversation keeps the microphone when the app leaves the
+         screen. That needs a foreground service of type microphone; the
+         service runs for the length of the conversation only. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
     <!-- Camera/mic are optional so devices without them (e.g. some tablets) can still install. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />

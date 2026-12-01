@@ -87,6 +87,14 @@ supply the credentials in App Store Connect / Play Console, not in this file.
 | es | `• Conversación en vivo: pulsa el botón de onda junto al micrófono y habla. Puedes interrumpir la respuesta. La transcripción se queda en el mismo chat y el tiempo cuenta en tu presupuesto de uso.` | `Conversaciones en vivo: habla con Synaplan desde el chat, interrumpe la respuesta y encuentra la transcripción en el mismo chat.` |
 | tr | `• Canlı konuşma: Mikrofonun yanındaki dalga biçimi düğmesine basın ve konuşun. Yanıtı bölebilirsiniz. Döküm aynı sohbette kalır ve süre kullanım bütçenizden düşer.` | `Canlı konuşmalar: Synaplan ile sohbetten konuşun, yanıtı bölün ve dökümü aynı sohbette bulun.` |
 
+**Background use (👤 declare with that binary):** the conversation continues when the phone
+locks or another app is opened. App Store Connect: mention in the review notes that the `audio`
+background mode is used only while a live conversation or CarPlay voice is running. Play
+Console: the foreground service type `microphone` needs the foreground-service declaration
+(App content → Foreground service permissions) with a short video of a conversation that goes
+on after the app left the screen. Walk journey J-LV-8 on an iPhone and an Android phone first:
+start a conversation, lock the phone, keep talking, unlock, end.
+
 **App Review notes (live conversations):** After sign-in, open a chat and press the waveform
 button beside the microphone. Allow the microphone. Speak, then talk over the answer to
 interrupt it. End from the panel. The transcript is in the same chat. The demo account has

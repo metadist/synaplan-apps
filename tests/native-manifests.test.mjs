@@ -180,6 +180,58 @@ test('the live-voice capability is registered in both binaries', () => {
   assert.match(pbx, /SynaplanLiveVoicePlugin\.swift in Sources/)
 })
 
+test('a live conversation keeps the microphone when the app leaves the screen', () => {
+  // iOS: without the audio background mode WebKit mutes a WKWebView's
+  // microphone in the background and the system suspends the app.
+  const plist = read(INFO_PLIST)
+  assert.match(
+    plist,
+    /<key>UIBackgroundModes<\/key>\s*<array>\s*<string>audio<\/string>\s*<\/array>/
+  )
+
+  // Android: a foreground service of type microphone, for the call only.
+  const manifest = read(ANDROID_MANIFEST)
+  for (const perm of ['FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MICROPHONE']) {
+    assert.match(
+      manifest,
+      new RegExp(`<uses-permission android:name="android\\.permission\\.${perm}"`)
+    )
+  }
+  const service = manifest.match(/<service\b[^>]*android:name="\.LiveVoiceCallService"[^>]*\/>/)
+  assert.ok(service, 'LiveVoiceCallService is not declared')
+  assert.match(service[0], /android:exported="false"/)
+  assert.match(service[0], /android:foregroundServiceType="microphone"/)
+
+  const java = 'android/app/src/main/java/com/synaplan/app/'
+  const serviceSource = read(`${java}LiveVoiceCallService.java`)
+  assert.match(serviceSource, /FOREGROUND_SERVICE_TYPE_MICROPHONE/)
+  assert.match(serviceSource, /START_NOT_STICKY/)
+  assert.match(serviceSource, /onTaskRemoved/)
+
+  const plugin = read(`${java}SynaplanLiveVoicePlugin.java`)
+  assert.match(plugin, /public void startCall\(PluginCall call\)/)
+  assert.match(plugin, /public void endCall\(PluginCall call\)/)
+  assert.match(plugin, /handleOnDestroy/)
+  assert.match(plugin, /Manifest\.permission\.RECORD_AUDIO/)
+})
+
+test('the notification of a live conversation is translated in every locale', () => {
+  const keys = [
+    'live_voice_channel_name',
+    'live_voice_notification_title',
+    'live_voice_notification_text',
+  ]
+  for (const dir of ['values', 'values-de', 'values-es', 'values-fr', 'values-tr']) {
+    const file = `android/app/src/main/res/${dir}/strings.xml`
+    const xml = read(file)
+    assertWellFormed(xml, file)
+    for (const key of keys) {
+      const m = xml.match(new RegExp(`<string name="${key}">([^<]+)</string>`))
+      assert.ok(m && m[1].trim().length > 0, `${file} misses ${key}`)
+    }
+  }
+})
+
 // ── well-formedness checker self-test (so the gate itself is trustworthy) ─────
 
 test('assertWellFormed rejects unbalanced/mismatched XML', () => {
