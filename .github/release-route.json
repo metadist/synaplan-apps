@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tag": "v6.0.0",
-  "sha": "6a5751356c739047d50776ff801752fcdbb52ce8",
+  "tag": "v6.1.0",
+  "sha": "77cccac75e6c4192c4bd038f2d2497b67fa0a2bc",
   "classification": "store-required",
-  "sourceRunId": "46033245512",
-  "recordedAt": "2026-11-27T16:25:27.767Z"
+  "sourceRunId": "47682412988",
+  "recordedAt": "2026-12-06T18:01:05.186Z"
 }
