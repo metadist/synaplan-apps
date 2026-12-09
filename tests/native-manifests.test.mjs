@@ -167,7 +167,7 @@ test('the live-voice capability is registered in both binaries', () => {
   )
   assert.match(
     read('android/app/src/main/java/com/synaplan/app/SynaplanLiveVoicePlugin.java'),
-    /@CapacitorPlugin\(name = "SynaplanLiveVoice"\)/
+    /@CapacitorPlugin\(\s*name = "SynaplanLiveVoice"/
   )
 
   const bridge = read('ios/App/App/SynaplanBridgeViewController.swift')
@@ -213,6 +213,20 @@ test('a live conversation keeps the microphone when the app leaves the screen', 
   assert.match(plugin, /public void endCall\(PluginCall call\)/)
   assert.match(plugin, /handleOnDestroy/)
   assert.match(plugin, /Manifest\.permission\.RECORD_AUDIO/)
+})
+
+test('the notification of a live conversation can be shown on Android 13 and later', () => {
+  // Without POST_NOTIFICATIONS the system hides the foreground service's
+  // notification, and the person has no way back into the conversation.
+  const manifest = read(ANDROID_MANIFEST)
+  assert.match(manifest, /<uses-permission android:name="android\.permission\.POST_NOTIFICATIONS"/)
+
+  const plugin = read('android/app/src/main/java/com/synaplan/app/SynaplanLiveVoicePlugin.java')
+  assert.match(plugin, /Manifest\.permission\.POST_NOTIFICATIONS/)
+  // Asked once, after the service is up; a refusal is never asked again.
+  assert.match(plugin, /PermissionState\.PROMPT\b/)
+  assert.match(plugin, /requestPermissionForAlias\(NOTIFICATIONS, call, "notificationsAnswered"\)/)
+  assert.match(plugin, /Build\.VERSION_CODES\.TIRAMISU/)
 })
 
 test('the notification of a live conversation is translated in every locale', () => {

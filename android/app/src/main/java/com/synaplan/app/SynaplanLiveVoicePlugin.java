@@ -4,12 +4,16 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 /**
  * Marks this binary as able to run a live conversation inside the WebView.
@@ -24,9 +28,19 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * {@link LiveVoiceCallService}, so the microphone stays open when the app
  * leaves the screen. Neither one can fail a conversation: a refused service
  * resolves with {@code started: false}.
+ *
+ * From Android 13 on the notification of that service is hidden until the
+ * person allows notifications. The first conversation asks for it once, after
+ * the service is up. A refusal changes nothing else: the service still runs
+ * and the system still shows its own microphone indicator.
  */
-@CapacitorPlugin(name = "SynaplanLiveVoice")
+@CapacitorPlugin(
+    name = "SynaplanLiveVoice",
+    permissions = { @Permission(alias = SynaplanLiveVoicePlugin.NOTIFICATIONS, strings = { Manifest.permission.POST_NOTIFICATIONS }) }
+)
 public class SynaplanLiveVoicePlugin extends Plugin {
+
+    static final String NOTIFICATIONS = "notifications";
 
     @PluginMethod
     public void isAvailable(PluginCall call) {
@@ -37,9 +51,18 @@ public class SynaplanLiveVoicePlugin extends Plugin {
 
     @PluginMethod
     public void startCall(PluginCall call) {
-        JSObject result = new JSObject();
-        result.put("started", startService());
-        call.resolve(result);
+        boolean started = startService();
+        if (started && shouldAskForNotifications()) {
+            requestPermissionForAlias(NOTIFICATIONS, call, "notificationsAnswered");
+            return;
+        }
+        resolveStarted(call, started);
+    }
+
+    /** Posts the notification again, now that the system may show it. */
+    @PermissionCallback
+    private void notificationsAnswered(PluginCall call) {
+        resolveStarted(call, startService());
     }
 
     @PluginMethod
@@ -53,6 +76,20 @@ public class SynaplanLiveVoicePlugin extends Plugin {
     protected void handleOnDestroy() {
         stopService();
         super.handleOnDestroy();
+    }
+
+    private void resolveStarted(PluginCall call, boolean started) {
+        JSObject result = new JSObject();
+        result.put("started", started);
+        call.resolve(result);
+    }
+
+    /** Only before the first answer: the system keeps a refusal, and so does the app. */
+    private boolean shouldAskForNotifications() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return false;
+        }
+        return getPermissionState(NOTIFICATIONS) == PermissionState.PROMPT;
     }
 
     private boolean startService() {

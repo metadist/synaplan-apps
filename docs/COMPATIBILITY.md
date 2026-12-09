@@ -102,7 +102,11 @@ A conversation goes on when the app leaves the screen. On iOS the `audio` backgr
 keeps the capturing WebView running. On Android the plugin runs `LiveVoiceCallService`, a
 foreground service of type `microphone`, from the moment the conversation is up until it
 ends, the activity is destroyed, or the task is swiped away. It shows a silent notification
-that leads back to the conversation. The SPA reports the start and the end through
+that leads back to the conversation. From Android 13 on the system hides that notification
+until the person allows notifications, so the manifest declares `POST_NOTIFICATIONS` and the
+first conversation asks for it once, after the service is up. A refusal is not asked again
+and changes nothing else: the service runs and the system shows its microphone indicator.
+The SPA reports the start and the end through
 `window.SynaplanLiveVoice.setCallActive`; an SPA without that call leaves both platforms as
 they were. While a conversation runs the bootstrap also holds the activation of a downloaded
 OTA bundle (a `kill` delay condition), because that activation reloads the WebView at the
@@ -114,7 +118,8 @@ is still unmeasured (`STATUS.md` in the live-voice plan). Add that plugin only i
 measurement says the WebView path is too weak.
 
 - Release classification: **store-required** — native plugin, purpose string, privacy labels,
-  the iOS `audio` background mode, the Android foreground service and its two permissions.
+  the iOS `audio` background mode, the Android foreground service and its two permissions,
+  the Android notification permission.
 
 ### Store builds check the App Store train first
 
