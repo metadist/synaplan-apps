@@ -21,7 +21,7 @@ credentials this chain needs.
 | 4 | `synaplan-apps` | `ci.yml` | Builds the web bundle and runs the drift gate on the PR. Green means the auto-merge fires. |
 | 5 | `synaplan-apps` | `release-dispatch.yml` | Reads the classification recorded by the sync PR and routes it: `ota-candidate` to `ota.yml`, `store-required` to `store-rc.yml`. |
 | 6a | `synaplan-apps` | `ota.yml` | Builds, signs and publishes the bundle to the production channel. |
-| 6b | `synaplan-apps` | `store-rc.yml` | Reads App Store Connect before building and refuses an iOS version that is not above the highest closed train. Then builds signed binaries and uploads them to TestFlight and the Play internal track. |
+| 6b | `synaplan-apps` | `store-rc.yml` | Reads App Store Connect before building and refuses an iOS version that is not above the highest closed train. Refuses an Android build while a foreground service type is not declared in the Play Console (`.github/play-declarations.json`). Then builds signed binaries and uploads them to TestFlight and the Play internal track. |
 | 7 | `synaplan-apps` | `ota-health.yml` | Watches the freshly published bundle and rolls back automatically when it fails to become healthy. |
 
 The classification is written to `.github/release-route.json` by the sync workflow, so step 5 routes

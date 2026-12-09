@@ -92,7 +92,11 @@ locks or another app is opened. App Store Connect: mention in the review notes t
 background mode is used only while a live conversation or CarPlay voice is running. Play
 Console: the foreground service type `microphone` needs the foreground-service declaration
 (App content → Foreground service permissions) with a short video of a conversation that goes
-on after the app left the screen. Walk journey J-LV-8 on an iPhone and an Android phone first:
+on after the app left the screen. Then set `"declared": true` and `"declaredOn"` for that type in
+`.github/play-declarations.json`: `store-rc.yml` refuses the Android upload while an entry is
+pending, and `npm test` fails when the manifest uses a type the file does not list. If the
+Play Console does not offer the declaration yet, take the signed bundle from a `store-rc.yml`
+dry run and upload it to a draft internal release first. Walk journey J-LV-8 on an iPhone and an Android phone first:
 start a conversation, lock the phone, keep talking, unlock, end.
 
 **App Review notes (live conversations):** After sign-in, open a chat and press the waveform

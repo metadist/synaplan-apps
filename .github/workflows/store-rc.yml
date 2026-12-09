@@ -173,6 +173,23 @@ jobs:
             node scripts/store-preflight.mjs
           fi
 
+      # A foreground service type has to be declared in the Play Console, or
+      # Google rejects the release in the last step of this job, after the iOS
+      # upload. The Play API cannot read that declaration, so the ledger in
+      # .github/play-declarations.json records it. A dry run warns, because
+      # its bundle may be what the Play Console needs to offer the declaration.
+      - name: Require the Play Console declarations
+        if: steps.platforms.outputs.android == 'true'
+        env:
+          WARN_ONLY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "$WARN_ONLY" = 'true' ]; then
+            node scripts/play-declarations.mjs --require-declared --warn-only
+          else
+            node scripts/play-declarations.mjs --require-declared
+          fi
+
       - name: Install and validate
         run: |
           npm ci
