@@ -1,2 +1,2 @@
-Das Live-Gespräch in CarPlay verbindet sich wieder, statt in den langsameren Modus mit einzelnen Sprachnachrichten zu wechseln.
-Der Synaplan-Vogel auf dem CarPlay-Sprachbildschirm ist jetzt animiert.
+Live-Sprachgespräche haben eine neue Oberfläche.
+Viele Korrekturen und Verbesserungen in der gesamten App.

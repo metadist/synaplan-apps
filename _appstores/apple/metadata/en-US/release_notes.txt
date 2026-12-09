@@ -1,2 +1,2 @@
-Live conversation in CarPlay connects again instead of falling back to the slower turn-by-turn mode.
-The Synaplan bird on the CarPlay voice screen is now animated.
+Live voice conversations have a new interface.
+Many fixes and improvements throughout the app.
