@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "foregroundServiceTypes": {
+    "microphone": {
+      "declared": false,
+      "usedBy": "LiveVoiceCallService keeps a live conversation running behind the lock screen",
+      "console": "App content → Foreground service permissions"
+    }
+  }
+}
