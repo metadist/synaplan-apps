@@ -43,8 +43,11 @@ Releasing is deliberate rather than per-merge or per-tag: publishing one release
 merge since the previously published release into a single classification and at most one delivery.
 Ordinary backend work classifies as `backend-only` (nothing ships to the app) and ordinary frontend
 work as `ota-candidate` (ships over the air) — a store submission happens only when the release
-contains a `store-required` change: native, IAP/payments, authentication transport, forced-update
-logic, or the update mechanism itself.
+contains a `store-required` change: native, forced-update logic, or the update mechanism itself,
+or purchase, sign-in transport, or native-contract code that no maintainer approved for delivery
+over the air ([`OTA_POLICY.md`](./OTA_POLICY.md), "How a change is routed"). The dry run names the
+pull requests that still lack the `mobile-ota-approved` label; the label can be added after the
+merge and before the release is published.
 
 ## What is still manual
 
@@ -175,6 +178,10 @@ itself.
 - **Classification is fail-closed.** `.github/mobile-impact-policy.json` in `synaplan` routes every
   path that is not explicitly allow-listed to `store-required`, so an unclassified change can never
   reach a device over the air. New paths are classified in the same PR that introduces them.
+- **A decision is read from the pull requests.** Purchase, sign-in transport, and native-contract
+  paths ship over the air only when every pull request that changed them since the previous
+  release carries `mobile-ota-approved`. A failed label lookup fails the classification; it never
+  approves. `mobile-impact:store-required` on any pull request of a release forces the store route.
 - **Only a published release starts the chain.** Merges to `main` and tags feed the platform jobs
   at most; nothing reaches an installed app without a maintainer publishing a GitHub release.
 - **Only `ota-candidate` reaches `ota.yml`.** The workflow re-checks the classification against the

@@ -6,46 +6,91 @@
 
 ## TL;DR
 
-- ✅ OTA is for the **web layer of the bundled SPA**: application code (Vue/TypeScript), styling,
-  translations, assets, generated API schemas, and web dependencies — including new frontend
-  features, as long as they stay within the app's approved purpose. Apple ADPLA 3.3.2 and Google
-  Play explicitly permit updating interpreted code that runs in the system WebView.
-- ❌ OTA must **never** touch **payment/IAP/entitlement logic**, **authentication transport**,
-  native code or capabilities, forced-update logic, or the update mechanism itself. Those ship
-  **only** through a store review.
+- ✅ The **web layer of the bundled SPA** ships over the air: application code (Vue/TypeScript),
+  styling, translations, assets, generated API schemas, and web dependencies — including new
+  frontend features, as long as they stay within the app's approved purpose.
+- ❌ A **store binary** is needed only for what an installed app cannot get from a web bundle:
+  native code and capabilities, forced-update logic, and the update mechanism itself.
+- ⚠️ **A maintainer decides** on three kinds of web change, because what the change does matters
+  and a file name cannot tell: purchase and paywall code, sign-in transport, and a new native call
+  from the web layer. Until the decision is recorded they go through a store review.
 - The forced-update gate (Epic 8.2, already implemented) is the complementary lever: when an app
   is too old for the backend contract, the server blocks it with a "please update" screen instead
   of trying to OTA-fix it.
 
-## What MAY be shipped via OTA
+## How a change is routed
 
-- Frontend features, refactors, and bug fixes in the bundled SPA (`frontend/src/**` of the pinned
-  submodule), within the app's approved purpose.
-- Visual/CSS fixes, layout corrections, accessibility tweaks, copy/i18n changes, assets.
-- Generated API client schemas and web-only dependency updates (the OpenAPI parity check in the
-  build remains the gate).
-- Hotfixes for crashes/regressions in the SPA.
+The route follows from what an installed binary can pick up, not from which screen a file belongs
+to. Everything in the `synaplan` repository is web code that runs in the system WebView; the
+native half of the app lives only in this repository.
 
-## What MUST NOT be shipped via OTA (store-review only)
+| Change | Route | Why |
+|--------|-------|-----|
+| Web layer (`frontend/src/**`, assets, translations, schemas), including sign-in screens and the session and config stores | over the air | Interpreted code in the WebView, within the reviewed purpose |
+| Native projects, plugins, permissions, `capacitor.config.*` | store | Compiled into the binary |
+| Forced-update logic (`*MobileVersion*`) | store | It is the lever for a binary that is too old; a bundle must not move it |
+| Update mechanism (`otaUpdates.ts`, service worker, web manifest) | store | A broken updater cannot be repaired by the updater |
+| Purchase, paywall, subscription, IAP, Stripe code | **decision** | Apple 3.1.1 and Play Billing judge the behavior: a copy fix is fine, a new price, an external payment link, or a changed unlock is not |
+| Sign-in transport (OAuth redirects, native sign-in, token storage, biometric lock) | **decision** | A regression locks users out before a bundle can repair it |
+| `frontend/native-contract.json` (a new native plugin or `window.Synaplan*` bridge in the web layer) | **decision** | The call must degrade on installed binaries that lack the native half |
 
-- **Any payment / subscription / IAP logic** (purchase, restore, entitlement, paywall, channel
-  gating) — Apple anti-steering and Play Billing rules.
-- **Authentication transport** and native seams (OAuth redirects, token handling, biometric lock,
-  `native*` services).
-- Changes to native capabilities, permissions, or the Capacitor native layer.
-- Forced-update/version-gate logic, the service worker, or the OTA update mechanism itself.
+A **decision** is the `mobile-ota-approved` label on the pull request in `synaplan`. It means: a
+maintainer read the change and confirms that it keeps the reviewed purchase and sign-in behavior,
+and that a new native call degrades on a binary without it. The label is read when the release is
+published, from every pull request that changed such a path since the previous release. One
+unlabeled pull request, or a commit without a pull request, keeps the release `store-required`.
+The label lifts only these paths. It never reaches a path that needs a store binary.
+
+Any maintainer can also force the store route for a release, whatever the paths say: the
+`mobile-impact:store-required` label on one of its pull requests escalates the whole release. Use
+it when a change alters what the app is for, or what App Review saw.
+
+## What MUST NOT be approved for OTA
+
+The label is a statement about behavior. Do not set it for:
+
+- A new or changed price, plan, unlock, entitlement check, or restore flow.
+- Stripe or web checkout, an external purchase link, or pricing steering inside the native app
+  (Apple anti-steering, Play Billing). Server-enforced cross-channel protections stay in place.
+- A change to how tokens are obtained, stored, or sent, unless it was tested on a real device on
+  both platforms.
+- A native call that throws or leaves a dead control on a binary that lacks it.
 - Anything that alters the app's primary purpose or circumvents store review (Apple 2.5.2/4.2,
   Google "Device and Network Abuse" / deceptive behavior).
 
+## The native contract
+
+`synaplan/frontend/native-contract.json` lists the native surface the web layer calls: the plugin
+packages it imports and the `window.Synaplan*` bridges it reads. A test in `synaplan` keeps the
+list equal to the code. `tests/native-contract.test.mjs` in this repository compares the list of
+the pinned revision with what this binary provides — the plugin dependencies in `package.json` and
+the bridges in `app/synaplan-native.js` — and names what is still missing in `PENDING_IN_BINARY`.
+That ledger only shrinks: an entry leaves it when the plugin ships in a store binary.
+
+A web bundle is always ahead of some installed binaries, so every native call in the web layer is
+guarded: without the native half the feature stays hidden or does nothing.
+
+## Store binaries still have to happen
+
+Routing more over the air does not remove the store binary; it removes the binaries nobody needed.
+A fresh install starts on the bundle that was compiled into its binary and only then fetches the
+current one (see "First launch of a binary" below), so an old binary means an old first start for
+every new user. Build a store binary whenever the native layer changes, and otherwise on a regular
+cadence so that the builtin bundle does not fall far behind.
+
 ## Why (store rules)
 
-- **Apple Developer Program License Agreement 3.3.2** — interpreted code may be downloaded as long
-  as it does not change the app's primary purpose, does not create a store for other code, and
-  does not bypass signing, sandbox, or other OS security features. Web code running in `WKWebView`
-  satisfies all three, which is exactly what the bundled SPA is.
-- **Apple App Store Review Guideline 2.5.2** — apps may not download or execute code that
-  introduces or changes features outside Apple's permitted execution model; WebKit-interpreted
-  code is the permitted model.
+- **Apple Developer Program License Agreement 3.3.1(B), "Executable Code"** (3.3.2 before the
+  agreement was renumbered) — interpreted code may be downloaded as long as it does not change the
+  app's primary purpose, does not create a store for other code, and does not bypass signing,
+  sandbox, or other OS security features. Web code running in `WKWebView` satisfies all three,
+  which is exactly what the bundled SPA is.
+- **Apple App Store Review Guideline 2.5.2** — apps may not "download, install, or execute code
+  which introduces or changes features or functionality of the app". Read strictly this covers any
+  new feature, in any file; Apple applies it at its discretion. The rule is about what a bundle
+  does, which is why this policy routes on behavior and not on the name of a file.
+- **Apple App Store Review Guideline 3.1.1** — unlocking features or content inside the app goes
+  through in-app purchase. This is a rule about the content of a change, whatever way it ships.
 - **Apple App Store Review Guideline 4.2** — the submitted app must provide sufficient lasting
   utility; OTA cannot be used to turn a minimal shell into a materially different product.
 - **Google Play** — the Device and Network Abuse policy exempts code interpreted in a WebView or
@@ -53,7 +98,8 @@
   for digital goods outside Play Billing.
 
 Bottom line: OTA ships the web layer of the already-approved product. It never changes the app's
-purpose, and **never** touches money, authentication transport, or native behavior.
+purpose or native behavior, and it changes purchase or sign-in transport code only after a
+maintainer has read the change.
 
 ## Unattended publishing
 
@@ -62,10 +108,12 @@ OTA bundles are published automatically once an `ota-candidate` synchronization 
 
 - The classification that decides `ota-candidate` versus `store-required` is produced by
   `.github/mobile-impact-policy.json` in the source repository and is **fail-closed**: any path
-  that is not explicitly allow-listed is `store-required`, and the payment, authentication
-  transport, native-seam, and update-mechanism paths are explicitly pinned to `store-required`.
-  That file is the single gate protecting every rule above, so a change to it is a change to this
-  policy. New paths are classified in the same PR that introduces them.
+  that is not explicitly allow-listed is `store-required`, the forced-update and update-mechanism
+  paths are pinned to `store-required`, and the purchase, sign-in transport, and native-contract
+  paths are `store-required` until the approval label is on every pull request that changed them.
+  A file that is renamed is judged by both of its names. That file is the single gate protecting
+  every rule above, so a change to it is a change to this policy. New paths are classified in the
+  same PR that introduces them.
 - `ota.yml` refuses any class other than `ota-candidate`, whoever starts it.
 - `ota-health.yml` observes every published bundle and turns the run red when no device picks it up.
 
