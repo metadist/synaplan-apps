@@ -67,10 +67,15 @@ jobs:
           echo "Routing \`${{ steps.route.outputs.tag }}\` as \`${{ steps.route.outputs.classification }}\`." \
             >> "$GITHUB_STEP_SUMMARY"
 
+  # The canary stage is off until `OTA_CANARY_DEVICES` names how many devices
+  # must run a bundle before everyone gets it. Unset or `0` publishes straight
+  # to production, which is what this workflow did before the stage existed.
   ota:
     name: Publish over the air
     needs: route
-    if: needs.route.outputs.skip != 'true' && needs.route.outputs.classification == 'ota-candidate'
+    if: >-
+      needs.route.outputs.skip != 'true' && needs.route.outputs.classification == 'ota-candidate'
+      && (vars.OTA_CANARY_DEVICES || '0') == '0'
     uses: ./.github/workflows/ota.yml
     with:
       operation: publish
@@ -79,15 +84,76 @@ jobs:
       dry_run: false
     secrets: inherit
 
+  canary:
+    name: Publish to the canary channel
+    needs: route
+    if: >-
+      needs.route.outputs.skip != 'true' && needs.route.outputs.classification == 'ota-candidate'
+      && (vars.OTA_CANARY_DEVICES || '0') != '0'
+    uses: ./.github/workflows/ota.yml
+    with:
+      operation: publish
+      class: ota-candidate
+      channel: canary
+      dry_run: false
+    secrets: inherit
+
+  canary-health:
+    name: Wait for canary devices to run the bundle
+    needs: canary
+    uses: ./.github/workflows/ota-health.yml
+    with:
+      channel: canary
+      bundle_version: ${{ needs.canary.outputs.bundle_version }}
+      require_devices: ${{ fromJSON(vars.OTA_CANARY_DEVICES) }}
+      observation_minutes: ${{ fromJSON(vars.OTA_CANARY_WAIT_MINUTES || '60') }}
+    secrets: inherit
+
+  # Production gets the bundle only after real devices started it. Anything
+  # else stops here with the bundle still on canary, and the run turns red.
+  canary-gate:
+    name: Hold production until the canary is confirmed
+    needs: [canary, canary-health]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the canary observation
+        env:
+          STATUS: ${{ needs.canary-health.outputs.status }}
+          BUNDLE: ${{ needs.canary.outputs.bundle_version }}
+        run: |
+          set -euo pipefail
+          if [[ "$STATUS" != "healthy" ]]; then
+            {
+              echo "Bundle \`$BUNDLE\` stays on \`canary\`: the observation ended as \`${STATUS:-unknown}\`."
+              echo ""
+              echo "Once a canary device runs it, run **Mobile OTA Candidate** with operation \`promote\`,"
+              echo "channel \`production\` and this bundle version."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Canary not confirmed for $BUNDLE; production was not changed."
+            exit 1
+          fi
+
+  promote:
+    name: Promote the canary bundle to production
+    needs: [canary, canary-gate]
+    uses: ./.github/workflows/ota.yml
+    with:
+      operation: promote
+      class: ota-candidate
+      channel: production
+      promote_bundle: ${{ needs.canary.outputs.bundle_version }}
+      dry_run: false
+    secrets: inherit
+
   health:
     name: Watch the published bundle
-    needs: [route, ota]
-    if: needs.route.outputs.skip != 'true' && needs.route.outputs.classification == 'ota-candidate'
+    needs: [route, ota, promote]
+    if: always() && (needs.ota.result == 'success' || needs.promote.result == 'success')
     uses: ./.github/workflows/ota-health.yml
     with:
       channel: production
-      bundle_version: ${{ needs.ota.outputs.bundle_version }}
-      rollback_to: ${{ needs.ota.outputs.previous_bundle_version }}
+      bundle_version: ${{ needs.ota.outputs.bundle_version || needs.promote.outputs.bundle_version }}
+      rollback_to: ${{ needs.ota.outputs.previous_bundle_version || needs.promote.outputs.previous_bundle_version }}
     secrets: inherit
 
   store:
