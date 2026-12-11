@@ -11,9 +11,9 @@
   frontend features, as long as they stay within the app's approved purpose.
 - ❌ A **store binary** is needed only for what an installed app cannot get from a web bundle:
   native code and capabilities, forced-update logic, and the update mechanism itself.
-- ⚠️ **A maintainer decides** on three kinds of web change, because what the change does matters
-  and a file name cannot tell: purchase and paywall code, sign-in transport, and a new native call
-  from the web layer. Until the decision is recorded they go through a store review.
+- ⚠️ **Each pull request decides** on three kinds of web change, because what the change does
+  matters and a file name cannot tell: purchase and paywall code, sign-in transport, and a new
+  native call from the web layer. Until the decision is recorded they go through a store review.
 - The forced-update gate (Epic 8.2, already implemented) is the complementary lever: when an app
   is too old for the backend contract, the server blocks it with a "please update" screen instead
   of trying to OTA-fix it.
@@ -34,16 +34,28 @@ native half of the app lives only in this repository.
 | Sign-in transport (OAuth redirects, native sign-in, token storage, biometric lock) | **decision** | A regression locks users out before a bundle can repair it |
 | `frontend/native-contract.json` (a new native plugin or `window.Synaplan*` bridge in the web layer) | **decision** | The call must degrade on installed binaries that lack the native half |
 
-A **decision** is the `mobile-ota-approved` label on the pull request in `synaplan`. It means: a
-maintainer read the change and confirms that it keeps the reviewed purchase and sign-in behavior,
-and that a new native call degrades on a binary without it. The label is read when the release is
-published, from every pull request that changed such a path since the previous release. One
-unlabeled pull request, or a commit without a pull request, keeps the release `store-required`.
-The label lifts only these paths. It never reaches a path that needs a store binary.
+A **decision** is one of two labels on the pull request in `synaplan`: `mobile-ota-approved` or
+`mobile-impact:store-required`. The author of the pull request sets it — a person or a coding
+agent, following the "Mobile delivery" rules in that repository's `AGENTS.md` — and gives the
+reason in the pull request body. The reviewer who merges checks the label like the code.
+`mobile-ota-approved` means: the change keeps the reviewed purchase and sign-in behavior, and a
+new native call degrades on a binary without it.
 
-Any maintainer can also force the store route for a release, whatever the paths say: the
-`mobile-impact:store-required` label on one of its pull requests escalates the whole release. Use
-it when a change alters what the app is for, or what App Review saw.
+A forgotten label cannot pass unseen, and it cannot open the air:
+
+- The `Mobile Impact` check on the pull request is red while such a path has no label.
+- The labels are read again when the release is published, from every pull request that changed
+  such a path since the previous release. One undecided pull request, or a commit without a pull
+  request, keeps the release `store-required`. The label can still be added after the merge.
+
+`mobile-ota-approved` lifts only these paths. It never reaches a path that needs a store binary.
+`mobile-impact:store-required` forces the store route for the whole release, whatever the paths
+say. Use it also outside these paths when a change alters what the app is for, or what App Review
+saw.
+
+The default is not the other way round on purpose. If no label meant "over the air", a forgotten
+label on a pricing or token change would reach every installed app without a review, and nothing
+would show that a decision was skipped.
 
 ## What MUST NOT be approved for OTA
 
@@ -98,8 +110,8 @@ cadence so that the builtin bundle does not fall far behind.
   for digital goods outside Play Billing.
 
 Bottom line: OTA ships the web layer of the already-approved product. It never changes the app's
-purpose or native behavior, and it changes purchase or sign-in transport code only after a
-maintainer has read the change.
+purpose or native behavior, and it changes purchase or sign-in transport code only after the
+decision is recorded on the pull request.
 
 ## Unattended publishing
 

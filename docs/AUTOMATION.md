@@ -44,8 +44,8 @@ merge since the previously published release into a single classification and at
 Ordinary backend work classifies as `backend-only` (nothing ships to the app) and ordinary frontend
 work as `ota-candidate` (ships over the air) — a store submission happens only when the release
 contains a `store-required` change: native, forced-update logic, or the update mechanism itself,
-or purchase, sign-in transport, or native-contract code that no maintainer approved for delivery
-over the air ([`OTA_POLICY.md`](./OTA_POLICY.md), "How a change is routed"). The dry run names the
+or purchase, sign-in transport, or native-contract code whose pull request was not approved for
+delivery over the air ([`OTA_POLICY.md`](./OTA_POLICY.md), "How a change is routed"). The dry run names the
 pull requests that still lack the `mobile-ota-approved` label; the label can be added after the
 merge and before the release is published.
 

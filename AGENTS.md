@@ -93,10 +93,11 @@ store submissions are reserved for changes that genuinely require a new binary.
   the air by Apple ADPLA 3.3.1(B) and Google Play for code interpreted in the WebView.
 - **store-required:** native code/configuration, plugins, permissions, privacy manifests,
   forced-update logic, or the update mechanism itself.
-- **a maintainer's decision:** purchase and paywall code, sign-in transport, and a new native call
+- **a recorded decision:** purchase and paywall code, sign-in transport, and a new native call
   from the web layer (`synaplan/frontend/native-contract.json`). These are store-required until
-  the `mobile-ota-approved` label is on every pull request that changed them. Never set that label
-  yourself.
+  the `mobile-ota-approved` label is on every pull request that changed them. The author of the
+  source pull request sets `mobile-ota-approved` or `mobile-impact:store-required` by the "Mobile
+  delivery" rules in `synaplan/AGENTS.md`; when in doubt, store-required.
 
 OTA releases originate only here, use the self-hosted Capgo service, and must follow
 `docs/OTA_POLICY.md`. Ambiguous changes are store-required.
