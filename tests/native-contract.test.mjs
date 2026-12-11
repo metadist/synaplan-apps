@@ -30,6 +30,11 @@ export const PENDING_IN_BINARY = {
     'The live-voice wake lock falls back to the browser Screen Wake Lock API and ignores a missing plugin.',
 }
 
+// Globals a native plugin defines by itself, with the dependency that brings it.
+export const PLUGIN_GLOBALS = {
+  CdvPurchase: 'cordova-plugin-purchase',
+}
+
 // Bridges are defined by the bootstrap as `window.<name> = {`.
 export function providedBridges(bootstrapSource) {
   return new Set(
@@ -37,15 +42,34 @@ export function providedBridges(bootstrapSource) {
   )
 }
 
-export function compareNativeContract({ contract, dependencies, bridges, pending }) {
+const major = (range) => /\d+/.exec(String(range))?.[0]
+
+// `webDependencies` are the versions the web layer builds against. The script
+// half of a plugin talks to its native half, so both have to be the same major.
+export function compareNativeContract({
+  contract,
+  dependencies,
+  webDependencies = {},
+  bridges,
+  pending,
+  pluginGlobals = PLUGIN_GLOBALS,
+}) {
   const missingPlugins = contract.plugins.filter(
     (name) => !(name in dependencies) && !(name in pending)
   )
-  const missingBridges = contract.bridges.filter((name) => !bridges.has(name))
+  const missingBridges = contract.bridges.filter((name) =>
+    name in pluginGlobals ? !(pluginGlobals[name] in dependencies) : !bridges.has(name)
+  )
   const stalePending = Object.keys(pending).filter(
     (name) => name in dependencies || !contract.plugins.includes(name)
   )
-  return { missingPlugins, missingBridges, stalePending }
+  const versionMismatch = contract.plugins.filter(
+    (name) =>
+      name in dependencies &&
+      name in webDependencies &&
+      major(dependencies[name]) !== major(webDependencies[name])
+  )
+  return { missingPlugins, missingBridges, stalePending, versionMismatch }
 }
 
 const fixture = {
@@ -64,7 +88,29 @@ test('a binary that provides the whole contract passes', () => {
     missingPlugins: [],
     missingBridges: [],
     stalePending: [],
+    versionMismatch: [],
   })
+})
+
+test('a plugin the web layer builds against in another major is reported', () => {
+  const result = compareNativeContract({
+    ...fixture,
+    webDependencies: { '@capacitor/app': '^9.1.0', '@capacitor/share': '^8.4.0' },
+  })
+  assert.deepEqual(result.versionMismatch, ['@capacitor/app'])
+})
+
+test('a global of a native plugin counts as provided when the plugin is bundled', () => {
+  const contract = { ...fixture.contract, bridges: ['CdvPurchase'] }
+  assert.deepEqual(compareNativeContract({ ...fixture, contract }).missingBridges, ['CdvPurchase'])
+  assert.deepEqual(
+    compareNativeContract({
+      ...fixture,
+      contract,
+      dependencies: { ...fixture.dependencies, 'cordova-plugin-purchase': '^13.0.0' },
+    }).missingBridges,
+    []
+  )
 })
 
 test('a plugin or bridge the binary lacks is reported', () => {
@@ -120,9 +166,13 @@ test(
     const contract = JSON.parse(readFileSync(CONTRACT, 'utf-8'))
     assert.equal(contract.schemaVersion, 1)
     const { dependencies } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf-8'))
+    const web = JSON.parse(
+      readFileSync(join(ROOT, 'synaplan', 'frontend', 'package.json'), 'utf-8')
+    )
     const result = compareNativeContract({
       contract,
       dependencies,
+      webDependencies: { ...web.devDependencies, ...web.dependencies },
       bridges: providedBridges(readFileSync(join(ROOT, 'app', 'synaplan-native.js'), 'utf-8')),
       pending: PENDING_IN_BINARY,
     })
@@ -138,6 +188,11 @@ test(
       result.missingBridges,
       [],
       'The pinned web layer reads bridges that app/synaplan-native.js does not define.'
+    )
+    assert.deepEqual(
+      result.versionMismatch,
+      [],
+      'The pinned web layer builds against another major version of a plugin than this binary bundles.'
     )
     assert.deepEqual(
       result.stalePending,

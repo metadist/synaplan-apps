@@ -32,6 +32,7 @@ native half of the app lives only in this repository.
 | Update mechanism (`otaUpdates.ts`, service worker, web manifest) | store | A broken updater cannot be repaired by the updater |
 | Purchase, paywall, subscription, IAP, Stripe code | **decision** | Apple 3.1.1 and Play Billing judge the behavior: a copy fix is fine, a new price, an external payment link, or a changed unlock is not |
 | Sign-in transport (OAuth redirects, native sign-in, token storage, biometric lock) | **decision** | A regression locks users out before a bundle can repair it |
+| Files that talk to the native shell (`native*`), the forced-update screen | **decision** | A new method on an existing plugin or bridge is not in the contract list |
 | `frontend/native-contract.json` (a new native plugin or `window.Synaplan*` bridge in the web layer) | **decision** | The call must degrade on installed binaries that lack the native half |
 
 A **decision** is one of two labels on the pull request in `synaplan`: `mobile-ota-approved` or
@@ -47,6 +48,11 @@ A forgotten label cannot pass unseen, and it cannot open the air:
 - The labels are read again when the release is published, from every pull request that changed
   such a path since the previous release. One undecided pull request, or a commit without a pull
   request, keeps the release `store-required`. The label can still be added after the merge.
+
+These paths are found by file name. That is a tripwire, not a proof: purchase behavior also lives
+in files with ordinary names, for example a component that hides an upgrade link inside the native
+app. The rules under "What MUST NOT be approved for OTA" apply to every change, and
+`mobile-impact:store-required` is there for the ones the names do not catch.
 
 `mobile-ota-approved` lifts only these paths. It never reaches a path that needs a store binary.
 `mobile-impact:store-required` forces the store route for the whole release, whatever the paths
@@ -76,7 +82,8 @@ The label is a statement about behavior. Do not set it for:
 packages it imports and the `window.Synaplan*` bridges it reads. A test in `synaplan` keeps the
 list equal to the code. `tests/native-contract.test.mjs` in this repository compares the list of
 the pinned revision with what this binary provides — the plugin dependencies in `package.json` and
-the bridges in `app/synaplan-native.js` — and names what is still missing in `PENDING_IN_BINARY`.
+the bridges in `app/synaplan-native.js` — checks that both sides use the same major version of
+each plugin, and names what is still missing in `PENDING_IN_BINARY`.
 That ledger only shrinks: an entry leaves it when the plugin ships in a store binary.
 
 A web bundle is always ahead of some installed binaries, so every native call in the web layer is
