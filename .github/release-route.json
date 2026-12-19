@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "tag": "v6.2.0",
-  "sha": "e8ee524059fd3aa7278c0df51ec9d289f1fc1100",
-  "classification": "ota-candidate",
-  "sourceRunId": "48300485879",
-  "recordedAt": "2026-12-09T12:21:43.662Z"
+  "tag": "v6.4.0",
+  "sha": "85c196ce5b186fd6ecc3beb255d986f5155bfc49",
+  "classification": "store-required",
+  "sourceRunId": "50496791597",
+  "recordedAt": "2026-12-19T14:08:30.848Z"
 }
