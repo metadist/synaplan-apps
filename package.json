@@ -1,6 +1,6 @@
 {
   "name": "synaplan-app",
-  "version": "6.4.0",
+  "version": "6.4.1",
   "private": true,
   "description": "Native iOS + Android shell for the Synaplan platform (Capacitor 8, bundled Vue SPA).",
   "license": "SEE LICENSE IN LICENSE",

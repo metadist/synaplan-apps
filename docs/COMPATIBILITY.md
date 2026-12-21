@@ -8,6 +8,7 @@
 
 | App version (UA `Synaplan Mobile Vx.x`) | Pinned `synaplan` submodule tag | Min. backend API contract | Current OTA bundle | Min. supported app version | Notes |
 |-----------------------------------------|---------------------------------|---------------------------|--------------------|----------------------------|-------|
+| 6.4.1 | `v6.4.1` | unchanged from 4.0.0 | — | _empty (gate off)_ | Reviewed mobile baseline v6.4.1 |
 | 6.4.0 | `v6.4.0` | unchanged from 4.0.0 | — | _empty (gate off)_ | Reviewed mobile baseline v6.4.0 |
 | 6.1.0 | `v6.2.0` | unchanged from 4.0.0 | — | _empty (gate off)_ | Reviewed mobile baseline v6.2.0 |
 | 6.0.0 | `v6.0.0` | unchanged from 4.0.0 | — | _empty (gate off)_ | Reviewed mobile baseline v6.0.0 |
