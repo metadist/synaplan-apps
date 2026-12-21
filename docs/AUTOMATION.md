@@ -190,6 +190,61 @@ itself.
   would be the stronger guarantee, but GitHub only offers it for private repositories on Enterprise
   Cloud; the OpenAPI artifact from the public `synaplan` repository is still attested and verified.
 
+## Canary stage and version floor
+
+Both are switches. Unset, the chain behaves as before: one build, straight to `production`, every
+binary of the same major version receives it.
+
+### Canary stage
+
+Set the repository variable `OTA_CANARY_DEVICES` to the number of devices that must run a bundle
+before everyone gets it (`1` is a sensible start). `release-dispatch.yml` then:
+
+1. publishes the bundle to the `canary` channel only,
+2. waits up to `OTA_CANARY_WAIT_MINUTES` (default `60`, at most `120`) until that many devices
+   report the bundle to the statistics API,
+3. puts **the same bundle** on `production` (`ota.yml` operation `promote`; nothing is rebuilt) and
+   watches it as before.
+
+If the devices do not report in time, the run turns red and `production` is untouched. The bundle
+stays on `canary`. Once a device runs it, promote by hand: **Mobile OTA Candidate** → operation
+`promote`, channel `production`, the bundle version from the failed run's summary.
+
+What this needs, and what it does not prove:
+
+- **A device on the canary channel.** A store binary follows `production`. Assign each test device
+  to `canary` as a device override in the Capgo console. Without one, every release waits for the
+  timeout and then for a person — do not switch the stage on before a device is assigned.
+- **Someone opens the app.** A device fetches a bundle when the app comes to the foreground and
+  starts it on the next launch: open, send to the background, open again.
+- **It proves the bundle starts.** A device that cannot start a bundle reverts and reports the old
+  version, so a counted device booted it. It says nothing about whether sign-in or purchases work;
+  that still takes a person using the canary device.
+- **The statistics come from a daily rollup.** Whether a device shows up within the hour on our
+  deployment has not been measured. The first canary run answers that; raise the wait or promote by
+  hand if it does not.
+
+### Version floor
+
+A bundle is web code built against one native shell. A binary older than that shell may lack a
+plugin the bundle calls. The floor keeps such binaries on the bundle they have.
+
+Set the repository variable `OTA_MIN_UPDATE_VERSION` to the oldest store version (`x.y.z`) whose
+binary can run current bundles. `ota.yml` passes it as `--min-update-version` on upload. Raise it
+in the pull request that prepares a store release whenever that release adds or changes something
+in `frontend/native-contract.json` of the pinned `synaplan` source — a plugin, a bridge, or a plugin major version.
+Leave it alone otherwise, or users who have not updated from the store stop receiving fixes.
+
+The variable alone does nothing. The update server only reads the floor on a channel whose
+"disable auto update" strategy is **metadata**; set that once for `canary` and `production` in the
+Capgo console. Two things there are unverified and need one test before relying on the floor:
+
+- that our self-hosted version honours the `metadata` strategy at all, and
+- that a device below the floor is really refused. Check with a binary older than the floor on the
+  canary channel: it must keep its bundle.
+
+Until that test has passed, treat the floor as not in force.
+
 ## Stopping a rollout
 
 ```bash

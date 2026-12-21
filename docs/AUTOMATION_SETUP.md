@@ -122,6 +122,9 @@ Four things are easy to get wrong there:
 - The upload and statistics endpoints must answer from the public internet. The workflows run on
   GitHub-hosted machines, so an endpoint reachable only inside a private network will fail there.
 
+The canary stage and the version floor are off until their repository variables are set; see
+[`AUTOMATION.md`](./AUTOMATION.md#canary-stage-and-version-floor).
+
 Do not add required reviewers to `canary` or `production` — that is exactly the manual approval
 this automation removes. `store-qa` may keep reviewers: the build still runs automatically, only
 the store upload waits for a human.

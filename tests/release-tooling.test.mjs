@@ -6,7 +6,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { evaluateOtaHealth, extractAdoption, statisticsUrl } from '../scripts/ota-health.mjs'
+import {
+  evaluateCanary,
+  evaluateOtaHealth,
+  extractAdoption,
+  statisticsUrl,
+} from '../scripts/ota-health.mjs'
 import { collectDrift, scanNativeServerUrl } from '../scripts/release-drift.mjs'
 import { createReleaseRoute, readReleaseRoute } from '../scripts/release-route.mjs'
 import { classifyReleaseRoute, runReleaseDrill } from '../scripts/release-drill.mjs'
@@ -852,4 +857,36 @@ test('release dispatch skips a duplicate push run after the commit already succe
     workflow,
     /needs\.route\.outputs\.skip != 'true' && needs\.route\.outputs\.classification == 'store-required'/
   )
+})
+
+test('canary confirmation counts devices on the bundle and never withdraws', () => {
+  assert.equal(evaluateCanary({ onBundle: 0, required: 1 }).status, 'inconclusive')
+  assert.equal(evaluateCanary({ onBundle: 1, required: 2 }).status, 'inconclusive')
+  assert.equal(evaluateCanary({ onBundle: 2, required: 2 }).status, 'healthy')
+})
+
+test('the canary stage is opt-in and production waits for a confirmed canary', () => {
+  const workflow = read('.github/workflows/release-dispatch.yml')
+  // Unset keeps the direct path; the two publish jobs can never both run.
+  assert.match(workflow, /\(vars\.OTA_CANARY_DEVICES \|\| '0'\) == '0'/)
+  assert.match(workflow, /\(vars\.OTA_CANARY_DEVICES \|\| '0'\) != '0'/)
+  assert.match(workflow, /promote:\n(?:.*\n)*?\s+needs: \[canary, canary-gate\]/)
+  assert.match(workflow, /"\$STATUS" != "healthy"/)
+  // Production receives the bundle the canary ran, not a second build.
+  assert.match(
+    workflow,
+    /operation: promote\n(?:.*\n)*?\s+promote_bundle: \$\{\{ needs\.canary\.outputs\.bundle_version \}\}/
+  )
+})
+
+test('a promotion moves an existing bundle and the version floor is optional', () => {
+  const workflow = read('.github/workflows/ota.yml')
+  assert.match(
+    workflow,
+    /promote\)\n\s+npx --yes @capgo\/cli@[\d.]+ channel set "\$\{common\[@\]\}" \\\n\s+--bundle "\$PROMOTE_BUNDLE"\n/
+  )
+  assert.match(workflow, /floor=\(--min-update-version "\$OTA_MIN_UPDATE_VERSION"\)/)
+  assert.match(workflow, /\$\{floor\[@\]\+"\$\{floor\[@\]\}"\}/)
+  // Build steps stay publish-only, so a promotion cannot rebuild the bundle.
+  assert.doesNotMatch(workflow, /Build web assets\n\s+if: inputs\.operation != 'publish'/)
 })

@@ -32,6 +32,16 @@ on:
         required: false
         default: false
         type: boolean
+      # Above zero the run answers the canary question instead: it waits until
+      # this many devices run the bundle and never reports `unhealthy`.
+      require_devices:
+        required: false
+        default: 0
+        type: number
+    outputs:
+      status:
+        description: healthy, unhealthy or inconclusive
+        value: ${{ jobs.observe.outputs.status }}
   workflow_dispatch:
     inputs:
       channel:
@@ -58,6 +68,11 @@ on:
         required: false
         default: false
         type: boolean
+      require_devices:
+        description: Canary mode — wait until this many devices run the bundle (0 = off)
+        required: false
+        default: 0
+        type: number
 
 concurrency:
   group: mobile-ota-health-${{ inputs.channel }}
@@ -75,7 +90,8 @@ jobs:
     # deployment must therefore be reachable from GitHub-hosted runners.
     runs-on: ubuntu-latest
     environment: ${{ inputs.channel }}
-    timeout-minutes: 60
+    # Above the longest observation window a caller may ask for.
+    timeout-minutes: 150
     outputs:
       status: ${{ steps.observe.outputs.status }}
       recovery: ${{ steps.decide.outputs.recovery }}
@@ -98,6 +114,7 @@ jobs:
           node scripts/ota-health.mjs \
             --bundle "${{ inputs.bundle_version }}" \
             --deadline-minutes "${{ inputs.observation_minutes }}" \
+            --require-devices "${{ inputs.require_devices }}" \
             >> "$GITHUB_OUTPUT"
 
       - name: Decide on a recovery
