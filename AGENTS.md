@@ -90,10 +90,14 @@ store submissions are reserved for changes that genuinely require a new binary.
   platform process; no app delivery at all.
 - **ota-candidate:** web-layer changes to the bundled SPA (application code, styles, translations,
   assets, generated schemas, web dependencies) within the app's approved purpose — permitted over
-  the air by Apple ADPLA 3.3.2 and Google Play for code interpreted in the WebView.
+  the air by Apple ADPLA 3.3.1(B) and Google Play for code interpreted in the WebView.
 - **store-required:** native code/configuration, plugins, permissions, privacy manifests,
-  IAP/payments/entitlements, authentication transport, forced-update logic, or the update
-  mechanism itself.
+  forced-update logic, or the update mechanism itself.
+- **a recorded decision:** purchase and paywall code, sign-in transport, and a new native call
+  from the web layer (`synaplan/frontend/native-contract.json`). These are store-required until
+  the `mobile-ota-approved` label is on every pull request that changed them. The author of the
+  source pull request sets `mobile-ota-approved` or `mobile-impact:store-required` by the "Mobile
+  delivery" rules in `synaplan/AGENTS.md`; when in doubt, store-required.
 
 OTA releases originate only here, use the self-hosted Capgo service, and must follow
 `docs/OTA_POLICY.md`. Ambiguous changes are store-required.
@@ -125,11 +129,13 @@ release-critical code.
 - Never expose Stripe/web checkout, external purchase links, pricing steering, or payment-related
   behavior through OTA. Preserve server-enforced cross-channel protections.
 - Treat all purchase, restore, receipt, entitlement, and billing-channel changes as store-required.
+  The approval label in `docs/OTA_POLICY.md` exists for changes that leave that behavior alone,
+  such as copy or layout inside a purchase screen.
 
 ### Apple Review Baseline
 
-- App Store Review Guideline **2.5.2** and Apple Developer Program License Agreement **3.3.2**
-  constrain downloaded/interpreted code and OTA behavior.
+- App Store Review Guideline **2.5.2** and Apple Developer Program License Agreement **3.3.1(B)**
+  (formerly 3.3.2) constrain downloaded/interpreted code and OTA behavior.
 - App Store Review Guideline **4.2** requires sufficient lasting native/app value.
 - Re-check the current Apple and Google policies at release time; documentation is not a substitute
   for the current agreements.
