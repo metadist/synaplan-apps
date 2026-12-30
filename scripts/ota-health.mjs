@@ -102,6 +102,28 @@ export function evaluateOtaHealth({ onBundle, total, minDevices = 25 }) {
   }
 }
 
+/**
+ * The canary question is a different one: did at least `required` real devices
+ * start this bundle and report it? A device that cannot start a bundle reverts
+ * and reports the previous version, so a device counted here has booted it.
+ * There is no `unhealthy` here. Canary devices are few and open the app when
+ * their owner does, so "not yet" is all a zero can say.
+ */
+export function evaluateCanary({ onBundle, required }) {
+  if (onBundle >= required) {
+    return {
+      status: 'healthy',
+      share: 0,
+      reason: `${onBundle} device(s) run the bundle; ${required} needed to confirm the canary.`,
+    }
+  }
+  return {
+    status: 'inconclusive',
+    share: 0,
+    reason: `${onBundle} of ${required} device(s) run the bundle so far. Open the app on a device of the canary channel, send it to the background, and open it again.`,
+  }
+}
+
 async function fetchAdoption({ base, bundle, apiKey }) {
   const response = await fetch(statisticsUrl(base, bundle), {
     headers: { authorization: apiKey, accept: 'application/json' },
@@ -126,6 +148,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const deadlineMinutes = Number(value('deadline-minutes', '20'))
   const intervalSeconds = Number(value('interval-seconds', '120'))
   const options = { minDevices: Number(value('min-devices', '25')) }
+  const requireDevices = Number(value('require-devices', '0'))
+  if (!Number.isInteger(requireDevices) || requireDevices < 0) {
+    console.error('[ota-health] --require-devices must be a whole number of devices')
+    process.exit(1)
+  }
 
   // Fail loudly instead of reporting a green health check nobody measured.
   if (!base || !apiKey || !bundle) {
@@ -144,10 +171,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
 
   while (Date.now() < deadline) {
     try {
-      verdict = evaluateOtaHealth({
-        ...(await fetchAdoption({ base, bundle, apiKey })),
-        ...options,
-      })
+      const adoption = await fetchAdoption({ base, bundle, apiKey })
+      verdict =
+        requireDevices > 0
+          ? evaluateCanary({ onBundle: adoption.onBundle, required: requireDevices })
+          : evaluateOtaHealth({ ...adoption, ...options })
     } catch (error) {
       verdict = {
         status: 'inconclusive',

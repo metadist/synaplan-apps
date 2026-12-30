@@ -8,7 +8,7 @@ on:
         required: true
         default: publish
         type: choice
-        options: [publish, pause, resume, rollback]
+        options: [publish, promote, pause, resume, rollback]
       class:
         description: Release impact class
         required: true
@@ -16,6 +16,10 @@ on:
         options: [ota-candidate]
       rollback_bundle:
         description: Existing bundle version to restore when operation is rollback
+        required: false
+        type: string
+      promote_bundle:
+        description: Existing bundle version to put on the channel when operation is promote
         required: false
         type: string
       channel:
@@ -45,6 +49,10 @@ on:
         required: false
         default: ''
         type: string
+      promote_bundle:
+        required: false
+        default: ''
+        type: string
       channel:
         required: true
         type: string
@@ -54,7 +62,7 @@ on:
         type: boolean
     outputs:
       bundle_version:
-        description: The bundle version that was built and published
+        description: The bundle version that was published or promoted
         value: ${{ jobs.bundle.outputs.bundle-version }}
       previous_bundle_version:
         description: The bundle the channel served before this run, empty when unknown
@@ -79,7 +87,7 @@ jobs:
     environment: ${{ inputs.channel }}
     timeout-minutes: 60
     outputs:
-      bundle-version: ${{ steps.bundle.outputs.version }}
+      bundle-version: ${{ steps.bundle.outputs.version || steps.promoted.outputs.version }}
       previous-bundle-version: ${{ steps.previous.outputs.bundle }}
     env:
       CAPGO_SUPA_HOST: ${{ vars.CAPGO_SUPA_HOST }}
@@ -89,15 +97,27 @@ jobs:
       SYNAPLAN_OTA_STATS_URL: ${{ vars.CAPGO_STATS_URL }}
       SYNAPLAN_OTA_PUBLIC_KEY: ${{ vars.CAPGO_BUNDLE_PUBLIC_KEY }}
       SYNAPLAN_OTA_DEFAULT_CHANNEL: ${{ vars.CAPGO_CHANNEL }}
+      OTA_MIN_UPDATE_VERSION: ${{ vars.OTA_MIN_UPDATE_VERSION }}
+      PROMOTE_BUNDLE: ${{ inputs.promote_bundle }}
     steps:
       - name: Enforce OTA policy
         run: |
           set -euo pipefail
           test "${{ inputs.class }}" = "ota-candidate"
           test "${{ inputs.channel }}" = "canary" -o "${{ inputs.channel }}" = "production"
-          [[ "${{ inputs.operation }}" =~ ^(publish|pause|resume|rollback)$ ]]
+          [[ "${{ inputs.operation }}" =~ ^(publish|promote|pause|resume|rollback)$ ]]
           if [[ "${{ inputs.operation }}" == "rollback" ]]; then
             test -n "${{ inputs.rollback_bundle }}"
+          fi
+          # A promotion moves a bundle that already exists, built and signed by
+          # a publish run, onto this channel. Nothing is built here.
+          if [[ "${{ inputs.operation }}" == "promote" ]]; then
+            [[ "$PROMOTE_BUNDLE" =~ ^[0-9]+\.[0-9]+\.[0-9]+[0-9A-Za-z.+-]*$ ]]
+          fi
+          # The floor is the oldest store binary a bundle may reach. It only
+          # takes effect on a channel whose update strategy is `metadata`.
+          if test -n "$OTA_MIN_UPDATE_VERSION"; then
+            [[ "$OTA_MIN_UPDATE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           fi
           echo "Store-required and payment-impacting releases are not accepted by this workflow." >> "$GITHUB_STEP_SUMMARY"
 
@@ -229,7 +249,7 @@ jobs:
       # Captured before publishing so an automatic rollback has an exact target
       # instead of guessing the previous version from a bundle listing.
       - name: Record the currently served bundle
-        if: ${{ ! inputs.dry_run && inputs.operation == 'publish' }}
+        if: ${{ ! inputs.dry_run && (inputs.operation == 'publish' || inputs.operation == 'promote') }}
         id: previous
         continue-on-error: true
         env:
@@ -260,6 +280,12 @@ jobs:
           CAPGO_SUPA_ANON: ${{ secrets.CAPGO_SUPA_ANON }}
           CAPGO_KEY: ${{ secrets.CAPGO_BUNDLE_PRIVATE_KEY }}
         run: |
+          set -euo pipefail
+          floor=()
+          if test -n "$OTA_MIN_UPDATE_VERSION"; then
+            floor=(--min-update-version "$OTA_MIN_UPDATE_VERSION")
+            echo "Bundle floor: store binary \`$OTA_MIN_UPDATE_VERSION\` or newer." >> "$GITHUB_STEP_SUMMARY"
+          fi
           npx --yes @capgo/cli@8.31.3 bundle upload com.synaplan.app \
             --apikey "$CAPGO_API_KEY" \
             --supa-host "$CAPGO_SUPA_HOST" \
@@ -268,10 +294,12 @@ jobs:
             --path synaplan/frontend/dist \
             --bundle "${{ steps.bundle.outputs.version }}" \
             --key-data-v2 "$CAPGO_KEY" \
+            ${floor[@]+"${floor[@]}"} \
             --tus
           echo "Published bundle \`${{ steps.bundle.outputs.version }}\` to channel \`$CAPGO_CHANNEL\`." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Pause, resume, or roll back OTA channel
+      - name: Pause, resume, promote on, or roll back OTA channel
+        id: promoted
         if: ${{ ! inputs.dry_run && inputs.operation != 'publish' }}
         env:
           CAPGO_API_KEY: ${{ secrets.CAPGO_API_KEY }}
@@ -299,6 +327,12 @@ jobs:
                 npx --yes @capgo/cli@8.31.3 channel set "${common[@]}" \
                   --dev --device --no-prod --no-emulator
               fi
+              ;;
+            promote)
+              npx --yes @capgo/cli@8.31.3 channel set "${common[@]}" \
+                --bundle "$PROMOTE_BUNDLE"
+              echo "version=$PROMOTE_BUNDLE" >> "$GITHUB_OUTPUT"
+              echo "Promoted bundle \`$PROMOTE_BUNDLE\` to channel \`$CAPGO_CHANNEL\`." >> "$GITHUB_STEP_SUMMARY"
               ;;
             rollback)
               npx --yes @capgo/cli@8.31.3 channel set "${common[@]}" \
