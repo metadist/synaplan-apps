@@ -105,7 +105,7 @@ jobs:
     with:
       channel: canary
       bundle_version: ${{ needs.canary.outputs.bundle_version }}
-      require_devices: ${{ fromJSON(vars.OTA_CANARY_DEVICES) }}
+      require_devices: ${{ fromJSON(vars.OTA_CANARY_DEVICES || '0') }}
       observation_minutes: ${{ fromJSON(vars.OTA_CANARY_WAIT_MINUTES || '60') }}
     secrets: inherit
 
