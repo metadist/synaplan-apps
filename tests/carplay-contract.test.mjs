@@ -43,6 +43,11 @@ const STREAM_PIPELINE = [
 ].join('\n')
 const AUTH_CONTROLLER = read('synaplan/backend/src/Controller/AuthController.php')
 const CHAT_CONTROLLER = read('synaplan/backend/src/Controller/ChatController.php')
+// The list rows moved out of the controller into their own service in v6.4.2.
+const CHAT_LIST_ROWS = [
+  CHAT_CONTROLLER,
+  readIfPresent('synaplan/backend/src/Service/Chat/ChatListing.php'),
+].join('\n')
 const MESSAGE_CONTROLLER = read('synaplan/backend/src/Controller/MessageController.php')
 const CLIENT_CONTEXT = read('synaplan/backend/src/Service/Client/ClientContextResolver.php')
 
@@ -138,7 +143,7 @@ test('chat list and create responses carry the fields the car reads', () => {
   assert.match(SWIFT_MODELS, /chat\["widgetSession"\]/)
   assert.match(SWIFT_MODELS, /chat\["source"\]/)
   assert.match(SWIFT_MODELS, /chat\["pinned"\]/)
-  assert.match(CHAT_CONTROLLER, /'source' => \$chat->getSource\(\),/)
+  assert.match(CHAT_LIST_ROWS, /'source' => \$chat->getSource\(\),/)
   assert.match(SWIFT_CLIENT, /"\/api\/v1\/chats"/)
 })
 
