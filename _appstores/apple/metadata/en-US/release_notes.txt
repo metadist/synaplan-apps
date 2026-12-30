@@ -1,2 +1,3 @@
-Live voice conversations have a new interface.
+Projects: chats, files, tasks and dates for one topic in one place (beta).
+Each chat remembers the model you pick for it.
 Many fixes and improvements throughout the app.

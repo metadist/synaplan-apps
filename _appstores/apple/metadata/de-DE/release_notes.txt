@@ -1,2 +1,3 @@
-Live-Sprachgespräche haben eine neue Oberfläche.
+Projekte: Chats, Dateien, Aufgaben und Termine zu einem Thema an einem Ort (Beta).
+Jeder Chat merkt sich das Modell, das du für ihn auswählst.
 Viele Korrekturen und Verbesserungen in der gesamten App.
