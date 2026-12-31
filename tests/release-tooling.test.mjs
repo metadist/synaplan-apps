@@ -713,15 +713,15 @@ test('a release candidate missing the platform binary says so', () => {
 test('the Apple submission only uploads locales the listing actually has', () => {
   const promotion = read('.github/workflows/production-promotion.yml')
 
-  // App Store Connect carries English and German only. A glob over the metadata
-  // directory would also feed deliver es-ES and tr and create localizations
-  // that do not exist on the listing.
+  // The listing carries five locales, and Apple refuses a submission that lacks
+  // release notes in one of them. A glob over the metadata directory would let
+  // a new folder create a localization on the listing.
   // Inline literals, so the loop cannot break on shell word-splitting rules.
-  assert.match(promotion, /for locale in en-US de-DE; do/)
+  assert.match(promotion, /for locale in en-US de-DE fr-FR es-ES tr; do/)
 
   // Every listed locale must have notes on disk, or the release ships Apple's
   // stale text from the previous version.
-  for (const locale of ['en-US', 'de-DE']) {
+  for (const locale of ['en-US', 'de-DE', 'fr-FR', 'es-ES', 'tr']) {
     const notes = read(`_appstores/apple/metadata/${locale}/release_notes.txt`).trim()
     assert.ok(notes.length > 0, `${locale} release notes are empty`)
     // Apple's whatsNew limit.

@@ -1,0 +1,4 @@
+Décrivez en une phrase ce qu’un agent doit faire et donnez-lui son propre planning.
+Les aperçus PDF, les recherches et le test du widget fonctionnent désormais aussi dans l’app.
+Les champs, les fenêtres et le défilement sont mieux adaptés au téléphone.
+De nombreuses corrections et améliorations dans toute l’app.

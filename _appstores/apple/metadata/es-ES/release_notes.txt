@@ -1,1 +1,4 @@
-Primera versión v4.0: app nativa para iOS: chatea con los mejores modelos de IA y tus propios documentos, entrada por voz, generación de imágenes, modo oscuro e inicio de sesión por servidor.
+Describe en una frase lo que debe hacer un agente y dale su propio horario.
+Las vistas previas de PDF, las investigaciones y la prueba del widget ya funcionan también en la app.
+Los campos, los diálogos y el desplazamiento se adaptan mejor al móvil.
+Muchas correcciones y mejoras en toda la app.

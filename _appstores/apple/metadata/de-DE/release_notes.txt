@@ -1,3 +1,4 @@
-Projekte: Chats, Dateien, Aufgaben und Termine zu einem Thema an einem Ort (Beta).
-Jeder Chat merkt sich das Modell, das du für ihn auswählst.
+Beschreibe in einem Satz, was ein Agent tun soll, und gib ihm einen eigenen Zeitplan.
+PDF-Vorschauen, Recherchen und der Widget-Test funktionieren jetzt auch in der App.
+Eingabefelder, Dialoge und Scrollen passen besser aufs Handy.
 Viele Korrekturen und Verbesserungen in der gesamten App.

@@ -1,26 +1,22 @@
-Synaplan; önde gelen yapay zeka modelleriyle VE kendi bilginle konuşan özel yapay zeka asistanın.
+Belgelerine soru sor, kaynağıyla birlikte yanıt al. Synaplan, modeli ve sunucuyu senin seçtiğin bir YZ asistanıdır.
 
-Soruları günlük dille sor ve yalnızca modelin eğitildiği bilgilere değil, kendi belgelerine
-dayanan yanıtlar al. Dosyaları bilgi klasörlerine yükle ve onlarla sohbet et: raporlar,
-kılavuzlar, notlar, araştırmalar — kaynaklarıyla birlikte.
+Sözleşme, teklif, kılavuz veya notlarını yükle ve sorunu kendi sözlerinle sor. Yanıtın altında hangi dosyadan geldiğini görürsün. Tek dokunuşla ilgili bölüm açılır.
 
-NEDEN SYNAPLAN
-• Tek asistan, çok model — göreve uygun yapay zekayı seç.
-• Belgelerinle sohbet (RAG): dosya yükle ve hepsine birden sor.
-• Sesli giriş: yazmak yerine dikte et.
-• Görsel üretimi: doğrudan sohbette görsel oluştur.
-• Çalışma şekline uygun araçlar ve bilgi klasörleri.
-• Tasarımı gereği özel: verilerin senin seçtiğin sunucudan geçer.
+NELER YAPABİLİRSİN
+• Belgelerine sor: kendi dosyalarından, kontrol edebileceğin kaynaklı yanıtlar.
+• YZ modelini seç: önde gelen birçok model tek uygulamada. Yanıtı beğenmedin mi? Başka bir modele sor.
+• Projeler (beta): bir konudaki sohbetler ve dosyalar tek yerde.
+• Görsel oluştur: neye ihtiyacın olduğunu bir cümleyle anlat.
+• Yazmak yerine dikte et.
+• Anılar: Synaplan senin için önemli olanı hatırlar. Hepsini görebilir, değiştirebilir ve silebilirsin.
 
-SENİN İÇİN
-• Synaplan.com'a ya da kendi barındırdığın Synaplan sunucusuna bağlan — verilerinin nerede
-  olacağına sen karar ver.
-• Sade, hızlı, yerel deneyim: koyu mod, çevrimdışı bildirimi, sonuçları paylaş ve kaydet.
-• Türkçe, İngilizce, Almanca ve İspanyolca mevcut.
+VERİLERİNİN YERİNE SEN KARAR VERİRSİN
+• Synaplan.com verilerini Almanya'daki sunucularda saklar.
+• Ya da uygulamayı kendi Synaplan sunucuna bağla. Synaplan açık kaynaklıdır.
+• Yanıt için isteğin, seçtiğin modelin sağlayıcısına gönderilir. Kendi sunucundaki yerel bir modelle orada kalır.
+
+DİLLER
+Türkçe, Almanca, İngilizce, Fransızca ve İspanyolca.
 
 ABONELİKLER
-Ücretsiz başla. İsteğe bağlı abonelikler daha fazla kullanım ve gelişmiş özellikler açar; App
-Store hesabın üzerinden faturalandırılır. İstediğin zaman hesap ayarlarından yönet veya iptal et.
-
-Synaplan esnek ve açıktır: platform markalanabilir ve kendi sunucunda barındırılabilir; aynı
-uygulama hem Synaplan.com hem de kendi yapay zeka platformun için çalışır.
+Ücretsiz başla. İsteğe bağlı abonelikler daha fazla kullanım ve özellik sunar. App Store hesabın üzerinden ücretlendirilir; oradan istediğin zaman yönetebilir veya iptal edebilirsin.

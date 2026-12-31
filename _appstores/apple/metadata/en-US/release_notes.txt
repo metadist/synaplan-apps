@@ -1,3 +1,4 @@
-Projects: chats, files, tasks and dates for one topic in one place (beta).
-Each chat remembers the model you pick for it.
+Describe in one sentence what an agent should do, and give it its own schedule.
+PDF previews, research and the widget test now work in the app too.
+Fields, dialogs and scrolling fit phones better.
 Many fixes and improvements throughout the app.

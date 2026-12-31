@@ -1,28 +1,22 @@
-Synaplan ist dein privater KI-Assistent, der mit führenden KI-Modellen UND deinem eigenen Wissen
-spricht.
+Frag deine Dokumente und bekomme Antworten mit Quelle. Synaplan ist ein KI-Assistent, bei dem du Modell und Server selbst wählst.
 
-Stelle Fragen in normaler Sprache und erhalte Antworten, die auf deinen eigenen Dokumenten
-beruhen – nicht nur auf dem Trainingswissen des Modells. Lade Dateien in Wissensordner und
-chatte mit ihnen: Berichte, Handbücher, Notizen, Recherchen – inklusive der Quellen.
+Lade Verträge, Angebote, Handbücher oder Notizen hoch und stell deine Frage in normaler Sprache. Unter der Antwort steht, aus welcher Datei sie stammt. Mit einem Tipp siehst du die Textstelle.
 
-WARUM SYNAPLAN
-• Ein Assistent, viele Modelle – wähle die KI, die zur Aufgabe passt.
-• Chatte mit deinen Dokumenten (RAG): Dateien hochladen und übergreifend fragen.
-• Spracheingabe: diktieren statt tippen.
-• Bildgenerierung: Visuals direkt im Chat erstellen.
-• Tools & Wissensordner für deine Arbeitsweise.
-• Privat by Design: deine Daten laufen über den Server deiner Wahl.
+DAS KANNST DU TUN
+• Dokumente fragen: Antworten aus deinen eigenen Dateien, mit Quelle zum Nachprüfen.
+• KI-Modell wählen: viele führende Modelle in einer App. Gefällt dir eine Antwort nicht, frag ein anderes Modell.
+• Projekte (Beta): Chats und Dateien zu einem Thema an einem Ort.
+• Bilder erstellen: Beschreib in einem Satz, was du brauchst.
+• Diktieren statt tippen.
+• Erinnerungen: Synaplan merkt sich, was dir wichtig ist. Du kannst alles ansehen, ändern und löschen.
 
-FÜR DICH GEMACHT
-• Verbinde dich mit Synaplan.com oder deinem eigenen, selbst gehosteten Synaplan-Server – du
-  entscheidest, wo deine Daten liegen.
-• Klar, schnell, nativ: Dark Mode, Offline-Hinweise, Ergebnisse teilen und speichern.
-• Verfügbar auf Deutsch, Englisch, Spanisch und Türkisch.
+DU ENTSCHEIDEST, WO DEINE DATEN LIEGEN
+• Synaplan.com speichert deine Daten auf Servern in Deutschland.
+• Oder du verbindest die App mit deinem eigenen Synaplan-Server. Synaplan ist Open Source.
+• Für eine Antwort geht deine Anfrage an den Anbieter des gewählten Modells. Mit einem lokalen Modell auf deinem eigenen Server bleibt sie dort.
+
+SPRACHEN
+Deutsch, Englisch, Französisch, Spanisch und Türkisch.
 
 ABOS
-Kostenlos starten. Optionale Abos schalten mehr Nutzung und erweiterte Funktionen frei,
-abgerechnet über dein App-Store-Konto. Jederzeit in den Kontoeinstellungen verwalten oder
-kündigen.
-
-Synaplan ist flexibel und offen: Die Plattform ist brandbar und selbst hostbar – dieselbe App
-funktioniert für Synaplan.com und für deine eigene KI-Plattform.
+Kostenlos starten. Optionale Abos bieten mehr Nutzung und weitere Funktionen. Sie werden über dein App-Store-Konto abgerechnet und lassen sich dort jederzeit verwalten oder kündigen.

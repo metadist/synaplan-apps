@@ -1,1 +1,1 @@
-ki,chat,assistent,wissen,dokumente,rag,notizen,sprache,bilder,produktiv,suche,dateien
+chat,assistent,pdf,wissen,datenschutz,souverän,rag,projekte,bilder,diktat,notizen,fragen,dateien
