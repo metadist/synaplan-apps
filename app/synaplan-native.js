@@ -1362,10 +1362,25 @@
     layoutBaselineStale = webViewShrinks
   }
 
+  // The iOS shell pins the WebView to the full screen, so it never gives up
+  // height to the keyboard. WKWebView does report sizes of neither orientation
+  // while it rotates (402x402 between 402x874 and 874x402).
+  function webViewKeepsHeight() {
+    try {
+      var cap = window.Capacitor
+      return !!cap && typeof cap.getPlatform === 'function' && cap.getPlatform() === 'ios'
+    } catch (e) {
+      return false
+    }
+  }
+
   // Real WebView resize only. Samsung also pans the visual viewport
   // (offsetTop) to pin the focused field to the top edge; that is not a
   // resize, and treating it as one hid the keyboard from the scroll assist.
+  // On iOS every height change is a rotation or a window resize; taking one for
+  // a shrink left the composer under the keyboard.
   function layoutShrinkPx() {
+    if (webViewKeepsHeight()) return 0
     var shrink = 0
     try {
       if (layoutHeightBaseline > 0) {
