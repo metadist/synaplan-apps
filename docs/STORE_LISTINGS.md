@@ -1,8 +1,7 @@
 # Store Listings — Metadata & Copy (Epic 10.4)
 
-> Launch copy for **App Store Connect** and **Google Play**, in the four launch locales
-> **en / de / es / tr**. This is the text source of truth; in Epic 10.5 it drops into the
-> fastlane `metadata/` (deliver) and `metadata/android/` (supply) trees. Screenshots, the age
+> Copy for **Google Play** in the four launch locales **en / de / es / tr**, and the rules both
+> stores share. The **App Store** texts live as files, see "Apple App Store" below. Screenshots, the age
 > rating questionnaire, and final URLs are **device/account-gated** (👤 below).
 
 ## Store-safety rules applied here
@@ -111,171 +110,13 @@ conversation more directly, and it is off by default.
 
 # Apple App Store
 
-## English (en) — primary
+The texts live in [`_appstores/apple/metadata/`](../_appstores/apple/metadata), one folder per locale
+(`en-US`, `de-DE`, `fr-FR`, `es-ES`, `tr`) and one file per field. Edit them there, not here.
 
-- **App name (≤30):** `Synaplan: AI Chat & Knowledge` (29)
-- **Subtitle (≤30):** `Chat with AI and your files` (27)
-- **Promotional text (≤170):** Chat with leading AI models and your own documents in one private
-  assistant. Bring your files, ask in your words, get answers with sources. Works on any Synaplan
-  server.
-- **Keywords (≤100):** `ai,chat,assistant,knowledge,documents,rag,notes,voice,images,productivity,search,files`
-- **Description (≤4000):**
-
-```
-Synaplan is your private AI assistant that talks to leading AI models AND your own knowledge.
-
-Ask questions in plain language and get answers grounded in your own documents, not just the
-model's training data. Upload files into knowledge folders and chat with them — reports,
-manuals, notes, research — and get answers with the sources they came from.
-
-WHY SYNAPLAN
-• One assistant, many models — pick the AI that fits the task.
-• Chat with your documents (RAG): upload files and ask across them.
-• Voice input: dictate instead of typing.
-• Image generation: create visuals right in the chat.
-• Tools & knowledge folders to organize how you work.
-• Private by design: your data flows through the server you choose.
-
-BUILT FOR YOU
-• Connect to Synaplan.com or to your own self-hosted Synaplan server — you decide where your
-  data lives.
-• Clean, fast, native experience: dark mode, offline-aware, share and save results.
-• Available in English, German, Spanish, and Turkish.
-
-SUBSCRIPTIONS
-Free to start. Optional subscriptions unlock higher usage and advanced features, billed through
-your App Store account. Manage or cancel anytime in your account settings.
-
-Synaplan is flexible and open: the platform is brandable and can be self-hosted, so the same app
-works for Synaplan.com and for your own AI platform.
-```
-
-- **What's New (≤4000):** `First v4.0 release: native iOS app — chat with leading AI models and your own documents, voice input, image generation, dark mode, and per-server sign-in.`
-
-## German (de)
-
-- **App name (≤30):** `Synaplan: KI-Chat & Wissen` (26)
-- **Subtitle (≤30):** `KI-Chat mit deinem Wissen` (25)
-- **Promotional text (≤170):** Chatte mit führenden KI-Modellen und deinen eigenen Dokumenten in
-  einem privaten Assistenten. Lade Dateien hoch, frag in eigenen Worten, erhalte Antworten mit
-  Quellen.
-- **Keywords (≤100):** `ki,chat,assistent,wissen,dokumente,rag,notizen,sprache,bilder,produktiv,suche,dateien`
-- **Description (≤4000):**
-
-```
-Synaplan ist dein privater KI-Assistent, der mit führenden KI-Modellen UND deinem eigenen Wissen
-spricht.
-
-Stelle Fragen in normaler Sprache und erhalte Antworten, die auf deinen eigenen Dokumenten
-beruhen – nicht nur auf dem Trainingswissen des Modells. Lade Dateien in Wissensordner und
-chatte mit ihnen: Berichte, Handbücher, Notizen, Recherchen – inklusive der Quellen.
-
-WARUM SYNAPLAN
-• Ein Assistent, viele Modelle – wähle die KI, die zur Aufgabe passt.
-• Chatte mit deinen Dokumenten (RAG): Dateien hochladen und übergreifend fragen.
-• Spracheingabe: diktieren statt tippen.
-• Bildgenerierung: Visuals direkt im Chat erstellen.
-• Tools & Wissensordner für deine Arbeitsweise.
-• Privat by Design: deine Daten laufen über den Server deiner Wahl.
-
-FÜR DICH GEMACHT
-• Verbinde dich mit Synaplan.com oder deinem eigenen, selbst gehosteten Synaplan-Server – du
-  entscheidest, wo deine Daten liegen.
-• Klar, schnell, nativ: Dark Mode, Offline-Hinweise, Ergebnisse teilen und speichern.
-• Verfügbar auf Deutsch, Englisch, Spanisch und Türkisch.
-
-ABOS
-Kostenlos starten. Optionale Abos schalten mehr Nutzung und erweiterte Funktionen frei,
-abgerechnet über dein App-Store-Konto. Jederzeit in den Kontoeinstellungen verwalten oder
-kündigen.
-
-Synaplan ist flexibel und offen: Die Plattform ist brandbar und selbst hostbar – dieselbe App
-funktioniert für Synaplan.com und für deine eigene KI-Plattform.
-```
-
-- **What's New (≤4000):** `Erstes v4.0-Release: native iOS-App – chatte mit führenden KI-Modellen und deinen eigenen Dokumenten, Spracheingabe, Bildgenerierung, Dark Mode und Anmeldung pro Server.`
-
-## Spanish (es)
-
-- **App name (≤30):** `Synaplan: IA y Conocimiento` (27)
-- **Subtitle (≤30):** `Chatea con IA y tus archivos` (28)
-- **Promotional text (≤170):** Chatea con los mejores modelos de IA y tus propios documentos en un
-  asistente privado. Sube archivos, pregunta a tu manera y recibe respuestas con sus fuentes.
-- **Keywords (≤100):** `ia,chat,asistente,conocimiento,documentos,rag,notas,voz,imagenes,productividad,buscar,archivos`
-- **Description (≤4000):**
-
-```
-Synaplan es tu asistente de IA privado que habla con los mejores modelos de IA Y con tu propio
-conocimiento.
-
-Haz preguntas en lenguaje natural y obtén respuestas basadas en tus propios documentos, no solo
-en lo que el modelo aprendió. Sube archivos a carpetas de conocimiento y chatea con ellos:
-informes, manuales, notas, investigaciones, con sus fuentes.
-
-POR QUÉ SYNAPLAN
-• Un asistente, muchos modelos: elige la IA adecuada para cada tarea.
-• Chatea con tus documentos (RAG): sube archivos y pregunta sobre todos ellos.
-• Entrada por voz: dicta en lugar de escribir.
-• Generación de imágenes: crea visuales dentro del chat.
-• Herramientas y carpetas de conocimiento para tu forma de trabajar.
-• Privado por diseño: tus datos pasan por el servidor que elijas.
-
-HECHO PARA TI
-• Conéctate a Synaplan.com o a tu propio servidor Synaplan autoalojado: tú decides dónde están
-  tus datos.
-• Experiencia nativa, clara y rápida: modo oscuro, aviso sin conexión, compartir y guardar
-  resultados.
-• Disponible en español, inglés, alemán y turco.
-
-SUSCRIPCIONES
-Empieza gratis. Las suscripciones opcionales desbloquean más uso y funciones avanzadas, con cargo
-a tu cuenta de App Store. Gestiona o cancela cuando quieras en los ajustes de tu cuenta.
-
-Synaplan es flexible y abierto: la plataforma es personalizable y autoalojable, así que la misma
-app sirve para Synaplan.com y para tu propia plataforma de IA.
-```
-
-- **What's New (≤4000):** `Primera versión v4.0: app nativa para iOS: chatea con los mejores modelos de IA y tus propios documentos, entrada por voz, generación de imágenes, modo oscuro e inicio de sesión por servidor.`
-
-## Turkish (tr)
-
-- **App name (≤30):** `Synaplan: YZ Sohbet & Bilgi` (27)
-- **Subtitle (≤30):** `YZ ve bilgilerinle sohbet` (25)
-- **Promotional text (≤170):** Önde gelen yapay zeka modelleri ve kendi belgelerinle tek bir özel
-  asistanda sohbet et. Dosyalarını yükle, kendi sözlerinle sor, kaynaklarıyla yanıt al.
-- **Keywords (≤100):** `yapay zeka,yz,sohbet,asistan,bilgi,belge,rag,notlar,ses,görsel,verimlilik,arama,dosya`
-- **Description (≤4000):**
-
-```
-Synaplan; önde gelen yapay zeka modelleriyle VE kendi bilginle konuşan özel yapay zeka asistanın.
-
-Soruları günlük dille sor ve yalnızca modelin eğitildiği bilgilere değil, kendi belgelerine
-dayanan yanıtlar al. Dosyaları bilgi klasörlerine yükle ve onlarla sohbet et: raporlar,
-kılavuzlar, notlar, araştırmalar — kaynaklarıyla birlikte.
-
-NEDEN SYNAPLAN
-• Tek asistan, çok model — göreve uygun yapay zekayı seç.
-• Belgelerinle sohbet (RAG): dosya yükle ve hepsine birden sor.
-• Sesli giriş: yazmak yerine dikte et.
-• Görsel üretimi: doğrudan sohbette görsel oluştur.
-• Çalışma şekline uygun araçlar ve bilgi klasörleri.
-• Tasarımı gereği özel: verilerin senin seçtiğin sunucudan geçer.
-
-SENİN İÇİN
-• Synaplan.com'a ya da kendi barındırdığın Synaplan sunucusuna bağlan — verilerinin nerede
-  olacağına sen karar ver.
-• Sade, hızlı, yerel deneyim: koyu mod, çevrimdışı bildirimi, sonuçları paylaş ve kaydet.
-• Türkçe, İngilizce, Almanca ve İspanyolca mevcut.
-
-ABONELİKLER
-Ücretsiz başla. İsteğe bağlı abonelikler daha fazla kullanım ve gelişmiş özellikler açar; App
-Store hesabın üzerinden faturalandırılır. İstediğin zaman hesap ayarlarından yönet veya iptal et.
-
-Synaplan esnek ve açıktır: platform markalanabilir ve kendi sunucunda barındırılabilir; aynı
-uygulama hem Synaplan.com hem de kendi yapay zeka platformun için çalışır.
-```
-
-- **What's New (≤4000):** `İlk v4.0 sürümü: yerel iOS uygulaması — önde gelen yapay zeka modelleri ve kendi belgelerinle sohbet, sesli giriş, görsel üretimi, koyu mod ve sunucu bazlı oturum açma.`
+- `production-promotion.yml` uploads only `release_notes.txt`, for all five locales. The other fields
+  are entered in App Store Connect for the draft version, so keep the files equal to the listing.
+- Everything except the promotional text changes only with a new app version.
+- Support and privacy links go to the website in the language of the listing where that page exists.
 
 ---
 

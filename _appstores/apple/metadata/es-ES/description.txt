@@ -1,28 +1,22 @@
-Synaplan es tu asistente de IA privado que habla con los mejores modelos de IA Y con tu propio
-conocimiento.
+Pregunta a tus documentos y recibe respuestas con su fuente. Synaplan es un asistente de IA en el que tú eliges el modelo y el servidor.
 
-Haz preguntas en lenguaje natural y obtén respuestas basadas en tus propios documentos, no solo
-en lo que el modelo aprendió. Sube archivos a carpetas de conocimiento y chatea con ellos:
-informes, manuales, notas, investigaciones, con sus fuentes.
+Sube contratos, presupuestos, manuales o notas y pregunta con tus palabras. Debajo de la respuesta ves de qué archivo procede. Con un toque se muestra el pasaje.
 
-POR QUÉ SYNAPLAN
-• Un asistente, muchos modelos: elige la IA adecuada para cada tarea.
-• Chatea con tus documentos (RAG): sube archivos y pregunta sobre todos ellos.
-• Entrada por voz: dicta en lugar de escribir.
-• Generación de imágenes: crea visuales dentro del chat.
-• Herramientas y carpetas de conocimiento para tu forma de trabajar.
-• Privado por diseño: tus datos pasan por el servidor que elijas.
+QUÉ PUEDES HACER
+• Preguntar a tus documentos: respuestas de tus propios archivos, con la fuente para comprobarlas.
+• Elegir el modelo de IA: muchos modelos líderes en una app. ¿No te convence una respuesta? Pregunta a otro modelo.
+• Proyectos (beta): chats y archivos sobre un tema en un solo lugar.
+• Crear imágenes: describe en una frase lo que necesitas.
+• Dictar en vez de escribir.
+• Recuerdos: Synaplan recuerda lo que te importa. Puedes verlo, cambiarlo y borrarlo todo.
 
-HECHO PARA TI
-• Conéctate a Synaplan.com o a tu propio servidor Synaplan autoalojado: tú decides dónde están
-  tus datos.
-• Experiencia nativa, clara y rápida: modo oscuro, aviso sin conexión, compartir y guardar
-  resultados.
-• Disponible en español, inglés, alemán y turco.
+TÚ DECIDES DÓNDE ESTÁN TUS DATOS
+• Synaplan.com guarda tus datos en servidores en Alemania.
+• O conecta la app a tu propio servidor Synaplan. Synaplan es de código abierto.
+• Para responder, tu consulta se envía al proveedor del modelo elegido. Con un modelo local en tu propio servidor, se queda allí.
+
+IDIOMAS
+Español, alemán, inglés, francés y turco.
 
 SUSCRIPCIONES
-Empieza gratis. Las suscripciones opcionales desbloquean más uso y funciones avanzadas, con cargo
-a tu cuenta de App Store. Gestiona o cancela cuando quieras en los ajustes de tu cuenta.
-
-Synaplan es flexible y abierto: la plataforma es personalizable y autoalojable, así que la misma
-app sirve para Synaplan.com y para tu propia plataforma de IA.
+Empieza gratis. Las suscripciones opcionales ofrecen más uso y más funciones. Se cobran a través de tu cuenta de App Store, donde puedes gestionarlas o cancelarlas en cualquier momento.

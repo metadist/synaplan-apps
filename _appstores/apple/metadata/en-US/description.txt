@@ -1,26 +1,22 @@
-Synaplan is your private AI assistant that talks to leading AI models AND your own knowledge.
+Ask your documents and get answers with their source. Synaplan is an AI assistant that lets you choose the model and the server.
 
-Ask questions in plain language and get answers grounded in your own documents, not just the
-model's training data. Upload files into knowledge folders and chat with them — reports,
-manuals, notes, research — and get answers with the sources they came from.
+Upload contracts, offers, manuals or notes and ask in plain language. Below the answer you see which file it came from. One tap shows you the passage.
 
-WHY SYNAPLAN
-• One assistant, many models — pick the AI that fits the task.
-• Chat with your documents (RAG): upload files and ask across them.
-• Voice input: dictate instead of typing.
-• Image generation: create visuals right in the chat.
-• Tools & knowledge folders to organize how you work.
-• Private by design: your data flows through the server you choose.
+WHAT YOU CAN DO
+• Ask your documents: answers from your own files, with the source so you can check.
+• Pick the AI model: many leading models in one app. Not happy with an answer? Ask another model.
+• Projects (beta): chats and files on one topic in one place.
+• Create pictures: describe what you need in one sentence.
+• Dictate instead of typing.
+• Memories: Synaplan remembers what matters to you. You can view, change and delete all of it.
 
-BUILT FOR YOU
-• Connect to Synaplan.com or to your own self-hosted Synaplan server — you decide where your
-  data lives.
-• Clean, fast, native experience: dark mode, offline-aware, share and save results.
-• Available in English, German, Spanish, and Turkish.
+YOU DECIDE WHERE YOUR DATA LIVES
+• Synaplan.com stores your data on servers in Germany.
+• Or connect the app to your own Synaplan server. Synaplan is open source.
+• To answer, your request goes to the provider of the model you picked. With a local model on your own server, it stays there.
+
+LANGUAGES
+English, German, French, Spanish and Turkish.
 
 SUBSCRIPTIONS
-Free to start. Optional subscriptions unlock higher usage and advanced features, billed through
-your App Store account. Manage or cancel anytime in your account settings.
-
-Synaplan is flexible and open: the platform is brandable and can be self-hosted, so the same app
-works for Synaplan.com and for your own AI platform.
+Free to start. Optional subscriptions give you higher usage and more features. They are billed through your App Store account, where you can manage or cancel them at any time.

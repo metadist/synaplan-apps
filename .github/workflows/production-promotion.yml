@@ -282,12 +282,12 @@ jobs:
           set -euo pipefail
           staged="$RUNNER_TEMP/apple-metadata"
           echo 'Release notes uploaded to App Store Connect:' >> "$GITHUB_STEP_SUMMARY"
-          # A literal list, not a glob over the metadata directory: that
-          # directory also carries es-ES and tr, which the App Store listing does
-          # not have, and deliver would create those localizations. Listed
-          # inline rather than through a variable so the loop does not depend on
-          # word splitting.
-          for locale in en-US de-DE; do
+          # The locales of the App Store listing. Apple wants release notes in
+          # every one of them. A literal list, not a glob over the metadata
+          # directory: deliver creates a localization for every folder it gets.
+          # Listed inline rather than through a variable so the loop does not
+          # depend on word splitting.
+          for locale in en-US de-DE fr-FR es-ES tr; do
             notes="_appstores/apple/metadata/${locale}/release_notes.txt"
             if [ ! -s "$notes" ]; then
               echo "::error::Missing or empty release notes for ${locale} at ${notes}."

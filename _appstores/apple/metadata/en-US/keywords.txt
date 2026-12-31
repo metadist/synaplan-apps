@@ -1,1 +1,1 @@
-ai,chat,assistant,knowledge,documents,rag,notes,voice,images,productivity,search,files
+chat,assistant,pdf,knowledge,privacy,selfhosted,rag,projects,images,dictation,notes,ask,files

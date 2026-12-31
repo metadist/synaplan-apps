@@ -16,7 +16,7 @@ _appstores/
 ├── apple/
 │   ├── icon/                   # App Store marketing icon (1024×1024)
 │   ├── metadata/               # Listing texts per locale (fastlane deliver layout)
-│   │   ├── en-US/  de-DE/  es-ES/  tr/
+│   │   ├── en-US/  de-DE/  fr-FR/  es-ES/  tr/
 │   └── screenshots/
 │       ├── en-US/  de-DE/  es-ES/  tr/
 │       │   ├── iphone-6.9/     # 1320×2868 portrait (required)
@@ -36,7 +36,7 @@ _appstores/
     └── raw-screenshots/        # Unframed device captures, before framing/captioning
 ```
 
-Locale codes follow each store's convention: App Store Connect uses `en-US, de-DE, es-ES, tr`;
+Locale codes follow each store's convention: App Store Connect uses `en-US, de-DE, fr-FR, es-ES, tr`;
 Google Play uses `en-US, de-DE, es-ES, tr-TR`. The layouts match fastlane's `deliver` (Apple)
 and `supply` (Google) metadata trees so they can be wired into release automation (Epic 10.5)
 without moving files.

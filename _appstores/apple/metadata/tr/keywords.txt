@@ -1,1 +1,1 @@
-yapay zeka,yz,sohbet,asistan,bilgi,belge,rag,notlar,ses,görsel,verimlilik,arama,dosya
+yapay zeka,sohbet,asistan,pdf,bilgi,gizlilik,rag,proje,görsel,dikte,not,dosya,soru

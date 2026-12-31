@@ -1,0 +1,22 @@
+Interrogez vos documents et obtenez des réponses avec leur source. Synaplan est un assistant IA qui vous laisse choisir le modèle et le serveur.
+
+Importez des contrats, des devis, des manuels ou des notes et posez votre question simplement. Sous la réponse, vous voyez de quel fichier elle vient. Un appui affiche le passage.
+
+CE QUE VOUS POUVEZ FAIRE
+• Interroger vos documents : des réponses tirées de vos fichiers, avec la source pour vérifier.
+• Choisir le modèle d’IA : de nombreux grands modèles dans une seule app. Une réponse ne vous convient pas ? Demandez à un autre modèle.
+• Projets (bêta) : discussions et fichiers sur un même sujet, au même endroit.
+• Créer des images : décrivez ce qu’il vous faut en une phrase.
+• Dicter au lieu d’écrire.
+• Souvenirs : Synaplan retient ce qui compte pour vous. Vous pouvez tout consulter, modifier et supprimer.
+
+VOUS DÉCIDEZ OÙ SONT VOS DONNÉES
+• Synaplan.com enregistre vos données sur des serveurs en Allemagne.
+• Ou connectez l’app à votre propre serveur Synaplan. Synaplan est open source.
+• Pour répondre, votre demande est envoyée au fournisseur du modèle choisi. Avec un modèle local sur votre propre serveur, elle y reste.
+
+LANGUES
+Français, allemand, anglais, espagnol et turc.
+
+ABONNEMENTS
+Gratuit pour commencer. Des abonnements facultatifs offrent plus d’utilisation et de fonctions. Ils sont facturés via votre compte App Store, où vous pouvez les gérer ou les résilier à tout moment.
