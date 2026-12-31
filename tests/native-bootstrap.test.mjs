@@ -1261,6 +1261,51 @@ test('keyboard inset follows the new keyboard height when an overlay WebView rot
   assert.equal(env.document.documentElement.styleProps['--keyboard-inset-height'], '340px')
 })
 
+test('keyboard inset survives an iPhone rotation with the keyboard open', () => {
+  const { env, listeners } = loadKeyboardEnv({
+    SynaplanKeyboardDock: { setEnabled: () => Promise.resolve() },
+  })
+  env.window.Capacitor.getPlatform = () => 'ios'
+  const inset = () => env.document.documentElement.styleProps['--keyboard-inset-height']
+  const layout = (width, height) => {
+    env.window.innerWidth = width
+    env.window.innerHeight = height
+    env.window.listeners.resize()
+  }
+  const show = (px) => {
+    listeners.keyboardWillShow({ keyboardHeight: px })
+    env.window.__synaplanKeyboardFrame(px)
+    listeners.keyboardDidShow({ keyboardHeight: px })
+  }
+  const hide = () => {
+    listeners.keyboardWillHide()
+    listeners.keyboardDidHide()
+  }
+  layout(402, 874)
+  env.window.SynaplanChatKeyboard.setDocked(true)
+  show(328)
+  assert.equal(inset(), '328px')
+
+  // Event order recorded on an iPhone 18 Pro: iOS hides and shows the keyboard
+  // for the new orientation while the page still has the old size, and the
+  // WebView passes through 402x402.
+  for (let turn = 0; turn < 2; turn += 1) {
+    hide()
+    show(224)
+    layout(402, 402)
+    layout(874, 402)
+    env.window.__synaplanKeyboardFrame(224)
+    assert.equal(inset(), '224px')
+
+    hide()
+    show(328)
+    layout(402, 402)
+    layout(402, 874)
+    env.window.__synaplanKeyboardFrame(328)
+    assert.equal(inset(), '328px')
+  }
+})
+
 test('CarPlay session bridge pushes the server and UI language on load and when hidden', async () => {
   const calls = []
   const env = loadBootstrap({
