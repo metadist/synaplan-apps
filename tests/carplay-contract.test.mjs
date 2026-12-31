@@ -42,6 +42,11 @@ const STREAM_PIPELINE = [
   readIfPresent('synaplan/backend/src/Service/Chat/Stream/StreamFailureReporter.php'),
 ].join('\n')
 const AUTH_CONTROLLER = read('synaplan/backend/src/Controller/AuthController.php')
+// The token payload moved out of the controller into the token service in v6.5.0.
+const SESSION_TOKENS = [
+  AUTH_CONTROLLER,
+  readIfPresent('synaplan/backend/src/Service/Auth/TokenService.php'),
+].join('\n')
 const CHAT_CONTROLLER = read('synaplan/backend/src/Controller/ChatController.php')
 // The list rows moved out of the controller into their own service in v6.4.2.
 const CHAT_LIST_ROWS = [
@@ -169,7 +174,11 @@ test('message stream request and SSE envelope are unchanged', () => {
 })
 
 test('refresh, dictation, TTS and runtime config contracts', () => {
-  assert.match(AUTH_CONTROLLER, /'accessToken' => \$accessToken,/)
+  assert.match(
+    AUTH_CONTROLLER,
+    /\$responseData\['tokens'\] = \$this->nativeTokenPayload\(\$result\['access_token'\]/
+  )
+  assert.match(SESSION_TOKENS, /'accessToken' => \$accessToken,/)
   assert.match(SWIFT_MODELS, /object\["tokens"\]/)
   assert.match(SWIFT_MODELS, /tokens\["accessToken"\]/)
   assert.match(SWIFT_CLIENT, /"refreshToken": session\.refreshToken/)
